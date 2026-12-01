@@ -1,0 +1,12 @@
+# Only what the image needs goes to the Docker build: the app's source and the deploy scripts.
+# Everything else (git history, local env files, agent files, data, caches) stays out.
+*
+!app/
+!deploy/docker/
+app/node_modules
+app/build
+app/tilecache
+app/**/*.log
+app/src/frontend/analyse/
+# local tool output that git ignores (Railway builds from git, so it never has these)
+app/.playwright-mcp
