@@ -1,6 +1,7 @@
 # Colouring Ghana: the web app and its PostgreSQL/PostGIS database in one container.
 # On its first start, with an empty volume at /data, the container downloads the building data
-# (DB_DUMP_URL) and loads it; after that it starts in seconds. How to deploy: the deployment guide (DEPLOY.md), kept by the project team with the data file.
+# (DB_DUMP_URL) and loads it; after that it starts in seconds. Each start applies any new database migrations
+# before the app starts. How to deploy: the deployment guide (DEPLOY.md), kept by the project team with the data file.
 
 # ---- Stage 1: build the app ----
 # Base images are pinned by digest, so Railway builds exactly what was tested. To update one, take the new
@@ -33,7 +34,12 @@ RUN groupadd --system --gid 10001 app \
 
 COPY deploy/docker/start.sh /usr/local/bin/colouring-ghana-start
 COPY deploy/docker/20_restore_colouring_ghana.sh /docker-entrypoint-initdb.d/
-RUN chmod 755 /usr/local/bin/colouring-ghana-start /docker-entrypoint-initdb.d/20_restore_colouring_ghana.sh
+# database migrations, applied on each start by colouring-ghana-migrate (see migrations/README.md)
+COPY migrations/ /migrations/
+COPY deploy/docker/migrate.sh /usr/local/bin/colouring-ghana-migrate
+COPY deploy/docker/migrations-in-first-dump.txt /usr/local/share/colouring-ghana/
+RUN chmod 755 /usr/local/bin/colouring-ghana-start /usr/local/bin/colouring-ghana-migrate \
+        /docker-entrypoint-initdb.d/20_restore_colouring_ghana.sh
 
 # Everything that must survive a redeploy lives in one volume at /data:
 # the database files and the map tile cache.

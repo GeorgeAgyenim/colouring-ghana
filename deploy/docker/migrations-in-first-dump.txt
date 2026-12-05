@@ -1,0 +1,73 @@
+# Migrations already in the Colouring Ghana data file of 2026-12-01, the data the Railway deployment was
+# first loaded from. colouring-ghana-migrate records these as applied, without running them, the first time
+# it meets a database that has no schema_migrations table yet, and only if DB_DUMP_SHA256 is this file's:
+# Data file SHA-256: a0dff75879657c5e43e5a0ce0312bfaa415f4a66fbaa8df446f0cb6fe37e97bc
+# A database that already has the table never reads this list.
+# Some names are no longer in migrations/ (renumbered or removed later) or are not on this branch yet
+# (065, 066); they are listed so they are never run against that data. One file name per line.
+001.core.up.sql
+002.index-geometries.up.sql
+003.index-buildings.up.sql
+004.location-date-size-like.up.sql
+005.limit-likes.up.sql
+006.controls.up.sql
+007.date-details.up.sql
+008.search.up.sql
+009.user-deleted.up.sql
+010.password-reset.up.sql
+011.sustainability.up.sql
+012.type.up.sql
+013.bulk-extracts.up.sql
+014.block-users.up.sql
+015.bulk_data_sources.up.sql
+016.landuse.up.sql
+017.construction-materials.up.sql
+018.verification.up.sql
+019.simple-dynamics.up.sql
+020.dynamics-bool.up.sql
+021.building-user-attributes.up.sql
+022.community.up.sql
+025.state_to_government.up.sql
+026.community_use.up.sql
+027.demolish-date.up.sql
+028.landuse-source.up.sql
+029.team.up.sql
+030.planning_expected.up.sql
+031.landowner.up.sql
+032.planning_nhle.up.sql
+033.redesign_protection_designation.up.sql
+034.planning_livestream_data.up.sql
+035.additional_crowdsourcing_planning_data.up.sql
+037.is_domestic.up.sql
+038.survival_status.up.sql
+039.disaster_status.up.sql
+040.ui_revamp_sources.up.sql
+041.ui_revamp_tweaks.up.sql
+043.typology_updates.up.sql
+044.construction_updates.up.sql
+045.typology_changes.up.sql
+046.location_update.up.sql
+047.copy_fix.up.sql
+048.team_revamp.up.sql
+049.walkability.up.sql
+050.ui_tweaks.up.sql
+051.neuroaesthetics.up.sql
+052.neuroaesthetics_changes.up.sql
+053.planning_livestream_lift_restrictions.up.sql
+054.building_age.up.sql
+055.typology.up.sql
+056.split_energy_source_part_1.up.sql
+057.split_energy_source_part_2.up.sql
+058.ghana_custom_landUSe_categories.up.sql
+058.window_frame_material.up.sql
+059.age_inferred-1.up.sql
+059.age_inferred.up.sql
+059.building_condition.up.sql
+060.fix_roof_covering_and_back_garden.up.sql
+061.location-gps-address.up.sql
+062.geonames-places.up.sql
+063.search-locations-building-ref.up.sql
+064.search-locations-ranking.up.sql
+065.repair-cut-off-landuse-groups.up.sql
+066.landuse-groups-from-reference-list.up.sql
+067.building_condition.up.sql

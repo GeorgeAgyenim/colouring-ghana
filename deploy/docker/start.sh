@@ -4,6 +4,8 @@
 #
 # - The database is started through the PostgreSQL image's own entrypoint, which on the first start
 #   (empty volume) runs 20_restore_colouring_ghana.sh to download and load the data.
+# - On every start, colouring-ghana-migrate then applies any database migrations the data has not had
+#   yet (see migrations/README.md); if one fails, the app is not started.
 # - The database listens on 127.0.0.1 only: nothing outside this container can reach it.
 # - If either the database or the app stops, the other is stopped too and the container exits with an
 #   error, so the platform restarts it.
@@ -82,6 +84,21 @@ Colouring Ghana: the database '$APP_DB_NAME' does not exist.
   The first start set up the volume but did not finish loading the data (the reason is in the logs of
   that first start), and setup never runs twice on the same volume. To try again: fix the cause, delete
   the volume (on Railway: delete the service's volume and add a new one at /data), and redeploy.
+MSG
+    stop_all
+    exit 1
+fi
+
+# New code may need new database columns, so the app starts only once every migration has been applied.
+# Run in the background and waited for, so a redeploy's SIGTERM is handled at once.
+say "checking for new database migrations"
+APP_DB_NAME="$APP_DB_NAME" colouring-ghana-migrate &
+migrate_pid=$!
+if ! wait "$migrate_pid"; then
+    cat >&2 <<MSG
+Colouring Ghana: the database migrations did not finish, so the app was not started.
+  The logs above say which step failed and what was kept. Fix the cause and deploy again, or redeploy
+  the previous version of the code.
 MSG
     stop_all
     exit 1

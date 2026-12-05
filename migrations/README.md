@@ -81,3 +81,38 @@ changes it (063, 064), rebuild it. After the down migration of 064, rebuild it w
 version that matches, since 064's rebuild stores town names without their region.
 Migration 064 adds a unique index on `(building_id, search_class)`; it first deletes any
 duplicate name/GPS rows, keeping the newest of each.
+
+
+## How deployments apply migrations
+
+The deployment image (`Dockerfile`) applies new migrations by itself. On every start, before the app
+starts, `deploy/docker/migrate.sh` (installed in the image as `colouring-ghana-migrate`):
+
+- reads which migrations the database has had from its table `schema_migrations` (one row per file:
+  name, SHA-256 checksum of the file, when, and `ran` or `baseline`)
+- runs every top-level `*.up.sql` here that is not recorded (`unreleased/` is never run), in the
+  order of their names without `.up.sql` (so `059.x` before `059.x-1`), each together with the row
+  recording it in one transaction
+- saves the whole database to `/data/backups` first, when anything is to run (the newest 3 are kept).
+  These copies hold everything, contributor accounts included; only the database's system account
+  can read the folder
+- runs them as the app's database login, so that login owns what they create
+- stops the start if a migration fails: that migration changes nothing, and the app does not start
+- reports, and does not run again, a recorded file whose contents have changed
+
+A database without `schema_migrations` must have been loaded from the data file of 2026-12-01
+(`DB_DUMP_SHA256` says so); the first run records the migrations already in that data, listed in
+`deploy/docker/migrations-in-first-dump.txt`, without running them. With any other data file the start
+stops, since which migrations it holds is unknown.
+
+When writing a migration that a deployment will apply:
+
+- Add a new file; never change one that has been applied (put the change in a new migration).
+- Wrap it in one `BEGIN; … COMMIT;` at most, with nothing after the `COMMIT`, or leave transaction
+  control out. The runner already runs each file in a transaction.
+- It runs as the app's login, not as the superuser: `CREATE EXTENSION` belongs in
+  `deploy/docker/20_restore_colouring_ghana.sh`.
+- Steps outside SQL (such as rebuilding `search_locations`, see "Derived tables") are not run for you.
+
+To run it by hand inside the deployed container: `railway ssh -- colouring-ghana-migrate`.
+To test it in Docker: `deploy/docker/test-migrations.sh <data file> [build folder]`.
