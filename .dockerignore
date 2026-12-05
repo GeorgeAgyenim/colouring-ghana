@@ -1,8 +1,11 @@
-# Only what the image needs goes to the Docker build: the app's source and the deploy scripts.
+# Only what the image needs goes to the Docker build: the app's source, the database migrations and the
+# deploy scripts.
 # Everything else (git history, local env files, agent files, data, caches) stays out.
 *
 !app/
+!migrations/
 !deploy/docker/
+migrations/unreleased
 app/node_modules
 app/build
 app/tilecache
