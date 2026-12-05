@@ -17,7 +17,6 @@ jest.mock('/test-assets-manifest.json', () => ({ client: { js: '/static/js/clien
 
 jest.mock('../api/services/building/base', () => ({
     getBuildingById: () => Promise.resolve(undefined),
-    getBuildingUPRNsById: () => Promise.resolve([]),
     getBuildingPlanningDataById: () => Promise.resolve([]),
     getLatestRevisionId: () => Promise.resolve('1'),
     getUserVerifiedAttributes: () => Promise.resolve({}),

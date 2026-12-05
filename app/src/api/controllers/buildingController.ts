@@ -25,18 +25,6 @@ const getBuildingsByLocation = asyncController(async (req: express.Request, res:
     }
 });
 
-// GET buildings by reference (UPRN/TOID or other identifier)
-const getBuildingsByReference = asyncController(async (req: express.Request, res: express.Response) => {
-    const { key, id } = req.query;
-    try {
-        const result = await buildingService.queryBuildingsByReference(String(key), String(id));
-        res.send(result);
-    } catch (error) {
-        logErrorSafely('Failed to get buildings by reference:', error);
-        res.send({ error: 'Database error' });
-    }
-});
-
 // GET individual building
 const getBuildingById = asyncController(async (req: express.Request, res: express.Response) => {
     const buildingId = processParam(req.params, 'building_id', parsePositiveIntParam, true);
@@ -108,23 +96,6 @@ const updateBuildingById = asyncController(async (req: express.Request, res: exp
     }
 });
 
-
-// GET building UPRNs
-const getBuildingUPRNsById = asyncController(async (req: express.Request, res: express.Response) => {
-    const buildingId = processParam(req.params, 'building_id', parsePositiveIntParam, true);
-
-    try {
-        const result = await buildingService.getBuildingUPRNsById(buildingId);
-
-        if (typeof (result) === 'undefined') {
-            return res.send({ error: 'Database error' });
-        }
-        res.send({uprns: result});
-    } catch(error) {
-        logErrorSafely('Failed to get building UPRNs:', error);
-        res.send({ error: 'Database error' });
-    }
-});
 
 // GET building planning data
 const getBuildingPlanningDataById = asyncController(async (req: express.Request, res: express.Response) => {
@@ -225,10 +196,8 @@ const getLatestRevisionId = asyncController(async (req: express.Request, res: ex
 
 export default {
     getBuildingsByLocation,
-    getBuildingsByReference,
     getBuildingById,
     updateBuildingById,
-    getBuildingUPRNsById,
     getBuildingPlanningDataById,
     getUserVerifiedAttributes,
     verifyBuildingAttributes,

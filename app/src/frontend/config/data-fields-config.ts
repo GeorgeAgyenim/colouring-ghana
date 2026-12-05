@@ -410,17 +410,6 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
         example: ["", "", ""],
     },
     
-    /**
-     * UPRNs is not part of the buildings table, but the string fields 
-     * are included here for completeness
-     */
-    uprns: {
-        category: Category.Location,
-        title: "Open Unique Property Reference Number(s) (UPRN)",
-        tooltip: "Unique Property Reference Number(s) (UPRN) (derived automatically).<br/><br/>License information: <a href='https://www.ordnancesurvey.co.uk/business-government/tools-support/open-mastermap-programme/open-id-policy'>here</a>",
-        example: [{ uprn: "", parent_uprn: "" }, { uprn: "", parent_uprn: "" }],
-    },
-
     planning_data: {
         category: Category.Location,
         title: "PLANNING DATA",

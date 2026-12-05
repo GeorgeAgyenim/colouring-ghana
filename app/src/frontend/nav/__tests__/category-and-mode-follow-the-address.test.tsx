@@ -38,7 +38,6 @@ const building = {
     revision_id: '1',
     date_year: 1923,
     verified: {},
-    uprns: [],
     planning_data: [],
 } as unknown as Building;
 
@@ -70,9 +69,6 @@ describe('the building panel follows the page\'s address', () => {
             }
             if (url.endsWith('/api/users/me')) {
                 return Promise.resolve(answer(user));
-            }
-            if (url.endsWith('/uprns.json')) {
-                return Promise.resolve(answer({ uprns: [] }));
             }
             if (url.endsWith('/planning_data.json')) {
                 return Promise.resolve(answer({ data: [] }));
