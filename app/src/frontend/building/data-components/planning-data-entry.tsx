@@ -51,7 +51,7 @@ const LongText = ({ content,limit}) => {
   </div>
 }
 
-const Disclaimer = () => { return <Fragment><i><div><u>Disclaimer</u>: Not all applications for London are displayed. Some boroughs do not yet provide planning data to the GLA. For comprehensive information on applications please visit the relevant local authority's planning website.</div></i></Fragment> }
+const Disclaimer = () => { return <Fragment><i><div><u>Disclaimer</u>: Not all applications are displayed. For comprehensive information on applications please contact the Physical Planning Department of the district assembly for the area.</div></i></Fragment> }
 
 const MissingData = "not provided by data source"
 
@@ -90,7 +90,7 @@ const PlanningDataOfficialDataEntry: React.FC<PlanningDataOfficialDataEntryProps
           {/* TODO: data[0] is problematic here... Compute it from listed elements and show all distinct variants? Error if they are not distinct? Hardcode it? */}
           <div>
             <i>
-              Planning application status is streamed data uploaded by local authorities to {data[0]["data_source_link"] ? <a href={data[0]["data_source_link"]}>{data[0]["data_source"]}</a> : data[0]["data_source"] }.
+              Planning application status is data provided by the Physical Planning Department through {data[0]["data_source_link"] ? <a href={data[0]["data_source_link"]}>{data[0]["data_source"]}</a> : data[0]["data_source"] }.
             </i>
           </div>
           <Disclaimer />
@@ -109,7 +109,7 @@ const PlanningDataOfficialDataEntry: React.FC<PlanningDataOfficialDataEntryProps
                 <div><b>Decision date</b>: {ShowIfAvailable(item["decision_date"])}</div>
                 <div><b>Planning application link</b>: {LinkIfAvailable(item["planning_application_link"])}</div>
                 <div><b>Description of proposed work</b>: {item["description"] ? <LongText content = {item["description"]} limit = {400}/> : MissingData}</div>
-                <div><b>Address of the location as provided by local authority:</b> {ShowIfAvailable(item["address"])}</div>
+                <div><b>Address of the location as provided by the Physical Planning Department:</b> {ShowIfAvailable(item["address"])}</div>
                 <div><b>Most recent update by data provider:</b> {ShowIfAvailable(item["decision_date"])}</div>
             </Fragment>
         </InfoBox>
