@@ -1294,9 +1294,73 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
     },
     planning_listed: {
         category: Category.UrbanInfrastructure,
-        title: "Is this building a national monument (declared by the Ghana Museums and Monuments Board)?",
-        tooltip: "Has the building been declared a national monument by the <a href=\"https://gmmb.gov.gh/\" target=\"_blank\">Ghana Museums and Monuments Board</a> (GMMB)?",
+        title: "Is this building a national monument?",
+        tooltip: "National monuments are buildings and sites protected by the state, such as the forts and castles, the Asante shrine houses and Larabanga Mosque. Leave blank if you don't know.",
         example: true,
+    },
+    planning_listed_source_type: {
+        category: Category.PlanningConservation,
+        title: "Source type",
+        tooltip: "How do you know? For example from your own knowledge of the building, or from a government record.",
+        example: "",
+        items: commonSourceTypes
+    },
+    planning_listed_source_links: {
+        category: Category.PlanningConservation,
+        title: "Source link(s)",
+        tooltip: undefined,
+        example: ["", "", ""],
+    },
+    heritage_community_importance: {
+        category: Category.PlanningConservation,
+        title: "Do local people, a chief or traditional council, a religious community or the district assembly regard this building as culturally or historically important?",
+        tooltip: "A building can be important to a community without being a national monument, for example a palace, a family house, a mosque, a church or a shrine. Leave blank if you don't know.",
+        example: true,
+    },
+    heritage_community_recognised_by: {
+        category: Category.PlanningConservation,
+        title: "Who recognises it? (tick any that apply)",
+        tooltip: undefined,
+        fields: {
+            chief_or_traditional_council: {
+                title: "Chief or traditional council"
+            },
+            family_or_clan: {
+                title: "Family or clan"
+            },
+            religious_community: {
+                title: "Religious community"
+            },
+            local_residents: {
+                title: "Local residents"
+            },
+            district_assembly: {
+                title: "District or municipal assembly"
+            },
+            other: {
+                title: "Other"
+            },
+        },
+        example: { chief_or_traditional_council: true },
+    },
+    heritage_community_importance_why: {
+        category: Category.PlanningConservation,
+        title: "Why is it important? (optional)",
+        tooltip: "A short reason, for example its history or what it is used for. Do not write personal names.",
+        example: "",
+    },
+    heritage_community_importance_source_type: {
+        category: Category.PlanningConservation,
+        title: "Source type",
+        tooltip: "How do you know? For example from your own knowledge of the building, or from a government record.",
+        example: "",
+        items: commonSourceTypes
+    },
+    heritage_community_importance_source_links: {
+        category: Category.PlanningConservation,
+        title: "Source link(s)",
+        tooltip: undefined,
+        example: ["", "", ""],
     },
     planning_list_id: {
         category: Category.UrbanInfrastructure,

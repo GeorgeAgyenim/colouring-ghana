@@ -114,8 +114,8 @@ describe.each([
 describe('Planning & Conservation keeps what fits Ghana', () => {
     const page = renderOnServer(Category.PlanningConservation);
 
-    test('asks whether the building is a national monument declared by the GMMB', () => {
-        expect(page).toContain('Is this building a national monument (declared by the Ghana Museums and Monuments Board)?');
+    test('asks whether the building is a national monument', () => {
+        expect(page).toContain('Is this building a national monument?');
     });
 
     test('asks about World Heritage Sites and conservation areas', () => {

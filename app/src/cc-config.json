@@ -13,6 +13,7 @@
 
     "postcode": "Postcode",
 
+    "communityHeritageQuestion": false,
     "bbox": [-179875.4368,740827.6781,-162753.5425,749484.1716],
 
     "basemapTileUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",

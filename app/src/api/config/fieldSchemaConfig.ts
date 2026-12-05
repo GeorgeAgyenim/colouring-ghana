@@ -85,6 +85,26 @@ export const fieldSchemaConfig: { [key in keyof typeof allAttributesConfig]?: Sc
         type: 'string',
         nullable: true,
         pattern: gpsAddressPattern
+    },
+
+    heritage_community_recognised_by: {
+        type: 'object',
+        nullable: true,
+        properties: {
+            chief_or_traditional_council: { type: 'boolean', nullable: true },
+            family_or_clan: { type: 'boolean', nullable: true },
+            religious_community: { type: 'boolean', nullable: true },
+            local_residents: { type: 'boolean', nullable: true },
+            district_assembly: { type: 'boolean', nullable: true },
+            other: { type: 'boolean', nullable: true }
+        },
+        additionalProperties: false
+    },
+
+    heritage_community_importance_why: {
+        type: 'string',
+        nullable: true,
+        maxLength: 300
     }
 
 } as const;

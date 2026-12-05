@@ -1,4 +1,11 @@
 import { valueType } from '../../helpers';
+import { CCConfig } from '../../cc-config';
+
+const config: CCConfig = require('../../cc-config.json');
+
+// The community-importance question can reveal sacred places, so it takes edits only where the city setting
+// switches it on (ADR-0037; docs/tickets/location-search/issues/30-heritage-question-for-ghana.md).
+const communityHeritageQuestion = config.communityHeritageQuestion === true;
 
 /** Configuration for a single data field */
 export interface DataFieldConfig {
@@ -527,6 +534,36 @@ export const buildingAttributesConfig = valueType<DataFieldConfig>()({ /* eslint
     planning_listed: {
         edit: true,
         verify: true,
+    },
+    planning_listed_source_type: {
+        edit: true,
+        verify: true,
+    },
+    planning_listed_source_links: {
+        edit: true,
+        verify: true,
+    },
+    heritage_community_importance: {
+        edit: communityHeritageQuestion,
+        verify: communityHeritageQuestion,
+    },
+    heritage_community_recognised_by: {
+        edit: communityHeritageQuestion,
+        verify: false,
+        asJson: true,
+        sqlCast: 'jsonb',
+    },
+    heritage_community_importance_why: {
+        edit: communityHeritageQuestion,
+        verify: false,
+    },
+    heritage_community_importance_source_type: {
+        edit: communityHeritageQuestion,
+        verify: communityHeritageQuestion,
+    },
+    heritage_community_importance_source_links: {
+        edit: communityHeritageQuestion,
+        verify: communityHeritageQuestion,
     },
     planning_list_id: {
         edit: true,
