@@ -4,7 +4,6 @@
   "description": "Render frontend (server- and client-side)",
   "private": true,
   "license": "MIT",
-  "homepage": "/colouringghana",
   "scripts": {
     "clean": "rm -rf build",
     "start": "razzle start",

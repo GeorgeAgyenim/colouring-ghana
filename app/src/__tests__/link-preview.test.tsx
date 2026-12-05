@@ -27,7 +27,7 @@ jest.mock('../api/services/user', () => ({
     getUserById: () => Promise.resolve(undefined),
 }));
 
-const siteAddress = 'https://ngci.encs.concordia.ca/colouringghana';
+const siteAddress = 'https://map.colouringghana.igsrc.org';
 
 /** The page the server's page route sends for the address, to a visitor who is not signed in. */
 async function sentPage(address: string): Promise<string> {
