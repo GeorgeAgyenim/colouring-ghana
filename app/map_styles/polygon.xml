@@ -1266,39 +1266,14 @@
             <LineSymbolizer stroke="#95beba" stroke-width="1.75" />
         </Rule>
         <Rule>
-            <Filter>[listing_type] = "Grade I Listed"</Filter>
+            <Filter>[listing_type] = "National monument"</Filter>
             <PolygonSymbolizer fill="#c72e08"/>
             <LineSymbolizer stroke="#c72e08" stroke-width="1.75" />
-        </Rule>
-        <Rule>
-            <Filter>[listing_type] = "Grade II* Listed"</Filter>
-            <PolygonSymbolizer fill="#e75b42"/>
-            <LineSymbolizer stroke="#e75b42" stroke-width="1.75" />
-        </Rule>
-        <Rule>
-            <Filter>[listing_type] = "Grade II Listed"</Filter>
-            <PolygonSymbolizer fill="#ffbea1"/>
-            <LineSymbolizer stroke="#ffbea1" stroke-width="1.75" />
-        </Rule>
-        <Rule>
-            <Filter>[listing_type] = "Locally Listed"</Filter>
-            <PolygonSymbolizer fill="#858ed4"/>
-            <LineSymbolizer stroke="#858ed4" stroke-width="1.75" />
-        </Rule>
-        <Rule>
-            <Filter>[listing_type] = "Heritage at Risk"</Filter>
-            <PolygonSymbolizer fill="#85ffd4"/>
-            <LineSymbolizer stroke="#85ffd4" stroke-width="1.75" />
         </Rule>
         <Rule>
             <Filter>[listing_type] = "In World Heritage Site"</Filter>
             <PolygonSymbolizer fill="#0bbf12"/>
             <LineSymbolizer stroke="#0bbf12" stroke-width="1.75" />
-        </Rule>
-        <Rule>
-            <Filter>[listing_type] = "In Archaeological Priority Area"</Filter>
-            <PolygonSymbolizer fill="#8500d4"/>
-            <LineSymbolizer stroke="#8500d4" stroke-width="1.75" />
         </Rule>
 
         <Rule>
@@ -1339,54 +1314,6 @@
             <Filter>[listing_type] = "In World Heritage Site"</Filter>
             <PolygonSymbolizer fill="#0bbf12"/>
             <LineSymbolizer stroke="#0bbf12" stroke-width="1.75" />
-        </Rule>
-    </Style>
-    <Style name="sust_dec">
-        <Rule>
-            <Filter>[sust_dec] = A</Filter>
-            <PolygonSymbolizer fill="#007f3d" />
-            <LineSymbolizer stroke="#007f3d" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_dec] = B</Filter>
-            <PolygonSymbolizer fill="#2c9f29" />
-            <LineSymbolizer stroke="#2c9f29" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_dec] = C</Filter>
-            <PolygonSymbolizer fill="#9dcb3c" />
-            <LineSymbolizer stroke="#9dcb3c" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_dec] = D</Filter>
-            <PolygonSymbolizer fill="#fff200" />
-            <LineSymbolizer stroke="#fff200" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_dec] = E</Filter>
-            <PolygonSymbolizer fill="#f7af1d" />
-            <LineSymbolizer stroke="#f7af1d" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_dec] = F</Filter>
-            <PolygonSymbolizer fill="#ed6823" />
-            <LineSymbolizer stroke="#ed6823" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_dec] = G</Filter>
-            <PolygonSymbolizer fill="#e31d23" />
-            <LineSymbolizer stroke="#e31d23" stroke-width="2.0"/>
-        </Rule>
-
-        <Rule>
-            <MaxScaleDenominator>17061</MaxScaleDenominator>
-            <MinScaleDenominator>4264</MinScaleDenominator>
-            <LineSymbolizer stroke="#888" stroke-width="1.0"/>
-        </Rule>
-        <Rule>
-            <MaxScaleDenominator>4264</MaxScaleDenominator>
-            <MinScaleDenominator>0</MinScaleDenominator>
-            <LineSymbolizer stroke="#888" stroke-width="3.0"/>
         </Rule>
     </Style>
     <Style name="building_attachment_form">
@@ -2468,59 +2395,6 @@
             <Filter>[energy_green_roof] = true</Filter>
             <PolygonSymbolizer fill="#7cbf39" />
             <LineSymbolizer stroke="#7cbf39" stroke-width="2.0"/>
-        </Rule>
-
-        <Rule>
-            <MaxScaleDenominator>17061</MaxScaleDenominator>
-            <MinScaleDenominator>4264</MinScaleDenominator>
-            <LineSymbolizer stroke="#888" stroke-width="1.0"/>
-        </Rule>
-        <Rule>
-            <MaxScaleDenominator>4264</MaxScaleDenominator>
-            <MinScaleDenominator>0</MinScaleDenominator>
-            <LineSymbolizer stroke="#888" stroke-width="3.0"/>
-        </Rule>
-    </Style>
-    <Style name="sust_aggregate_estimate_epc">
-        <Rule>
-            <Filter>[sust_aggregate_estimate_epc] = A</Filter>
-            <PolygonSymbolizer fill="#007f3d" />
-            <LineSymbolizer stroke="#007f3d" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_aggregate_estimate_epc] = B</Filter>
-            <PolygonSymbolizer fill="#2c9f29" />
-            <LineSymbolizer stroke="#2c9f29" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_aggregate_estimate_epc] = C</Filter>
-            <PolygonSymbolizer fill="#9dcb3c" />
-            <LineSymbolizer stroke="#9dcb3c" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_aggregate_estimate_epc] = D</Filter>
-            <PolygonSymbolizer fill="#fff200" />
-            <LineSymbolizer stroke="#fff200" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_aggregate_estimate_epc] = E</Filter>
-            <PolygonSymbolizer fill="#f7af1d" />
-            <LineSymbolizer stroke="#f7af1d" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_aggregate_estimate_epc] = F</Filter>
-            <PolygonSymbolizer fill="#ed6823" />
-            <LineSymbolizer stroke="#ed6823" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_aggregate_estimate_epc] = G</Filter>
-            <PolygonSymbolizer fill="#e31d23" />
-            <LineSymbolizer stroke="#e31d23" stroke-width="2.0"/>
-        </Rule>
-        <Rule>
-            <Filter>[sust_aggregate_estimate_epc] is null</Filter>
-            <PolygonSymbolizer fill="#909090" />
-            <LineSymbolizer stroke="#909090" stroke-width="2.0"/>
         </Rule>
 
         <Rule>

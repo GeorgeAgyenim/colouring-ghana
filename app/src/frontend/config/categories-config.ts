@@ -109,7 +109,7 @@ export const categoriesConfig: {[key in Category]: CategoryDefinition} = {
         slug: 'energy-performance',
         name: 'Energy Performance & Systems',
         aboutUrl: 'https://github.com/colouring-cities/manual/wiki/E1.--DATA#8-team',
-        intro: 'This section provides open data on the energy performance of the building.',
+        intro: "This section provides open data on the building's energy systems, such as solar panels.",
     },
     [Category.TypologySize]: {
         slug: 'typology-size',

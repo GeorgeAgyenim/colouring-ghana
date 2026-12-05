@@ -256,40 +256,6 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
     ],
     [Category.EnergyPerformance]: [
         {
-            mapStyle: 'sust_aggregate_estimate_epc',
-            legend: {
-                title: 'Energy rating (residential)',
-                description: 'Residential energy rating (EPC Rating)',
-                disclaimer: 'This map shows official 2025 EPC data, required for new, sold and rented buildings. Please note EPC ratings may be out-of-date, as retrofit may have occurred since certification.',
-                elements: [
-                    { color: "#007f3d", text: 'A' },
-                    { color: "#2c9f29", text: 'B' },
-                    { color: "#9dcb3c", text: 'C' },
-                    { color: "#fff200", text: 'D' },
-                    { color: "#f7af1d", text: 'E' },
-                    { color: "#ed6823", text: 'F' },
-                    { color: "#e31d23", text: 'G' },
-                    { color: "#909090", text: 'No EPC identified or non-residential.' },
-                ]
-            },
-        },
-        {
-            mapStyle: 'sust_dec',
-            legend: {
-                title: 'Energy rating (non-residential)',
-                description: 'Non-residential energy rating (DEC Rating)',
-                elements: [
-                    { color: "#007f3d", text: 'A' },
-                    { color: "#2c9f29", text: 'B' },
-                    { color: "#9dcb3c", text: 'C' },
-                    { color: "#fff200", text: 'D' },
-                    { color: "#f7af1d", text: 'E' },
-                    { color: "#ed6823", text: 'F' },
-                    { color: "#e31d23", text: 'G' },
-                ]
-            },
-        },
-        {
             mapStyle: 'energy_solar',
             legend: {
                 title: 'Solar panels',
@@ -308,7 +274,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
             mapStyle: 'planning_applications_status_all',
             legend: {
                 title: 'All planning applications available from the Physical Planning Department (official data)',
-                disclaimer: 'This map shows official data available from the Physical Planning Department. What you are looking at is mainly applications from 2019 onwards.',
+                disclaimer: 'This map shows official data available from the Physical Planning Department.',
                 elements: [
                     { color: '#a040a0', text: 'Submitted, awaiting decision' },
                     { color: '#fff200', text: 'Appeal In Progress' },
@@ -369,16 +335,11 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
             mapStyle: 'planning_combined',
             legend: {
                 title: 'Designation/protection (official and crowdsourced data)',
-                disclaimer: 'All data relating to designated buildings should be checked against the National Heritage List for England and local authority websites. Designation data is currently incomplete.',
+                disclaimer: 'All data relating to protected buildings should be checked against the Ghana Museums and Monuments Board and the UNESCO World Heritage List. Designation data is currently incomplete.',
                 elements: [
                     { color: '#95beba', text: 'In Conservation Area'},
-                    { color: '#c72e08', text: 'Grade I Listed'},
-                    { color: '#e75b42', text: 'Grade II* Listed'},
-                    { color: '#ffbea1', text: 'Grade II Listed'},
-                    { color: '#85ffd4', text: 'Heritage at Risk'},
-                    { color: '#858ed4', text: 'Locally Listed'},
+                    { color: '#c72e08', text: 'National monument'},
                     { color: '#0bbf12', text: 'In World Heritage Site'},
-                    { color: '#8500d4', text: 'In Archaeological Priority Area'},
                 ]
             },
         },
@@ -386,7 +347,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
             mapStyle: 'planning_world_heritage_buildings',
             legend: {
                 title: 'Buildings in World Heritage Sites (official and crowdsourced data)',
-                disclaimer: 'All data relating to designated buildings should be checked against the National Heritage List for England and local authority websites. Designation data is currently incomplete.',
+                disclaimer: 'All data relating to World Heritage Sites should be checked against the UNESCO World Heritage List. Designation data is currently incomplete.',
                 elements: [
                     { color: '#0bbf12', text: 'In World Heritage Site'},
                 ]

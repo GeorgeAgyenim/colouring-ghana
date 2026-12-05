@@ -17,7 +17,6 @@ jest.mock('/test-assets-manifest.json', () => ({ client: { js: '/static/js/clien
 
 jest.mock('../api/services/building/base', () => ({
     getBuildingById: () => Promise.resolve(undefined),
-    getBuildingUPRNsById: () => Promise.resolve([]),
     getBuildingPlanningDataById: () => Promise.resolve([]),
     getLatestRevisionId: () => Promise.resolve('1'),
     getUserVerifiedAttributes: () => Promise.resolve({}),
@@ -27,7 +26,7 @@ jest.mock('../api/services/user', () => ({
     getUserById: () => Promise.resolve(undefined),
 }));
 
-const siteAddress = 'https://ngci.encs.concordia.ca/colouringghana';
+const siteAddress = 'https://map.colouringghana.igsrc.org';
 
 /** The page the server's page route sends for the address, to a visitor who is not signed in. */
 async function sentPage(address: string): Promise<string> {

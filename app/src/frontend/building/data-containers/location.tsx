@@ -2,7 +2,6 @@ import React, { Fragment } from 'react';
 import { commonSourceTypes, dataFields } from '../../config/data-fields-config';
 import DataEntry from '../data-components/data-entry';
 import NumericDataEntry from '../data-components/numeric-data-entry';
-import UPRNsDataEntry from '../data-components/uprns-data-entry';
 import Verification from '../data-components/verification';
 import withCopyEdit from '../data-container';
 import { PatternDataEntry } from '../data-components/pattern-data-entry';
@@ -312,35 +311,6 @@ const LocationView: React.FunctionComponent<CategoryViewProps> = (props) => {
             </DataEntryGroup>
 
             <DataEntryGroup name="Individual Building/Property ID" collapsed={subcat==null || subcat!="3"}>
-            <DataEntry
-                    title={dataFields.ref_toid.title}
-                    slug="ref_toid"
-                    value={props.building.ref_toid}
-                    mode={props.mode}
-                    tooltip={dataFields.ref_toid.tooltip}
-                    onChange={props.onChange}
-                    disabled={true}
-                    />
-                {
-                    (props.building.ref_toid == null) ? <></> :
-                    <div className={`alert alert-dark`} role="alert" style={{ fontSize: 14, backgroundColor: "#f6f8f9" }}>
-                        <i className="source-url">Source: <a href="https://www.ordnancesurvey.co.uk/products/os-open-toid" target={"_blank"}>{"www.ordnancesurvey.co.uk/products/os-open-toid"}</a></i>
-                    </div>
-                }
-                <hr/>
-                <UPRNsDataEntry
-                    title={dataFields.uprns.title}
-                    slug="ref_uprns"
-                    value={props.building.uprns}
-                    tooltip={dataFields.uprns.tooltip}
-                    />
-                {
-                    (props.building.uprns == null) ? <></> :
-                    <div className={`alert alert-dark`} role="alert" style={{ fontSize: 14, backgroundColor: "#f6f8f9" }}>
-                        <i className="source-url">Source: <a href="https://beta.ordnancesurvey.co.uk/products/os-open-uprn" target={"_blank"}>{"beta.ordnancesurvey.co.uk/products/os-open-uprn"}</a></i>
-                    </div>
-                }
-                <hr/>
                 <PatternDataEntry
                     title={dataFields.ref_osm_id.title}
                     slug="ref_osm_id"

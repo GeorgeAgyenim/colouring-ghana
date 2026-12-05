@@ -410,17 +410,6 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
         example: ["", "", ""],
     },
     
-    /**
-     * UPRNs is not part of the buildings table, but the string fields 
-     * are included here for completeness
-     */
-    uprns: {
-        category: Category.Location,
-        title: "Open Unique Property Reference Number(s) (UPRN)",
-        tooltip: "Unique Property Reference Number(s) (UPRN) (derived automatically).<br/><br/>License information: <a href='https://www.ordnancesurvey.co.uk/business-government/tools-support/open-mastermap-programme/open-id-policy'>here</a>",
-        example: [{ uprn: "", parent_uprn: "" }, { uprn: "", parent_uprn: "" }],
-    },
-
     planning_data: {
         category: Category.Location,
         title: "PLANNING DATA",
@@ -1121,7 +1110,7 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
     sust_breeam_rating: {
         category: Category.WaterGreenInfrastructure,
         title: "Official environmental quality rating",
-        tooltip: ccconfig.energy_rating,
+        tooltip: undefined,
         example: "",
     },
     sust_breeam_rating_source_type: {
@@ -1288,7 +1277,7 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
     planning_in_conservation_area: {
         category: Category.UrbanInfrastructure,
         title: "Is the building in a conservation area?",
-        tooltip: "Is the building in any kind of special conservation area, such as...?",
+        tooltip: "Is the building in an area protected for conservation or heritage, for example in a district assembly's local plan?",
         example: true,
     },
     planning_in_conservation_area_id: {
@@ -1305,8 +1294,8 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
     },
     planning_listed: {
         category: Category.UrbanInfrastructure,
-        title: "Is this a listed building?",
-        tooltip: "Is the building a listed building according to <a href=\"https://historicengland.org.uk/advice/hpg/has/whs/\" target=\"_blank\">Historic England</a>",
+        title: "Is this building a national monument (declared by the Ghana Museums and Monuments Board)?",
+        tooltip: "Has the building been declared a national monument by the <a href=\"https://gmmb.gov.gh/\" target=\"_blank\">Ghana Museums and Monuments Board</a> (GMMB)?",
         example: true,
     },
     planning_list_id: {
