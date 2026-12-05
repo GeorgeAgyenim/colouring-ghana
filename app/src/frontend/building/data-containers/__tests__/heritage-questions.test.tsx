@@ -13,8 +13,9 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 
-import { commonSourceTypes } from '../../../config/data-fields-config';
+import { commonSourceTypes, dataFields } from '../../../config/data-fields-config';
 import { Category } from '../../../config/categories-config';
+import { categoryMapsConfig } from '../../../config/category-maps-config';
 
 const realConfig = jest.requireActual('../../../../cc-config.json');
 
@@ -59,6 +60,16 @@ describe('the national monument question', () => {
         expect(page).not.toContain('declared by the Ghana Museums and Monuments Board');
     });
 
+    test('gives as examples only buildings confirmed as national monuments', () => {
+        // Forts and castles and the Asante shrine houses are confirmed by UNESCO and the GMMB; no source
+        // checked shows the northern mosques (Larabanga) were formally declared.
+        const tooltip = dataFields.planning_listed.tooltip;
+
+        expect(tooltip).toContain('the forts and castles');
+        expect(tooltip).toContain('the Asante shrine houses');
+        expect(tooltip).not.toContain('Larabanga');
+    });
+
     test('asks for no source until it is answered', () => {
         expect(planningPage({}, false)).not.toContain('id="planning_listed_source_type"');
     });
@@ -77,6 +88,31 @@ describe('the national monument question', () => {
             .toContain('id="planning_listed_source_links"');
         expect(planningPage({ planning_listed: true, planning_listed_source_type: personalKnowledge }, false))
             .not.toContain('id="planning_listed_source_links"');
+    });
+});
+
+describe('the Ghana Museums and Monuments Board', () => {
+    const whoItIs = 'the government agency that looks after Ghana\'s museums and national monuments';
+
+    test('is explained where the building page names it', () => {
+        // the server writes the apostrophe as an HTML entity
+        const page = planningPage({}, false).replace(/&#x27;/g, '\'');
+
+        expect(page).toContain(`Ghana Museums and Monuments Board</a>, ${whoItIs}`);
+    });
+
+    test('is never shortened to GMMB', () => {
+        const legends = JSON.stringify(categoryMapsConfig[Category.PlanningConservation]);
+
+        expect(planningPage({}, true) + legends + JSON.stringify(dataFields)).not.toMatch(/\bGMMB\b/);
+    });
+});
+
+describe('the World Heritage Site identifier', () => {
+    test('shows a Ghanaian property as its example', () => {
+        // 34 is Forts and Castles, Volta, Greater Accra, Central and Western Regions (whc.unesco.org/en/list/34).
+        // The London value, 488, is the Tower of London.
+        expect(dataFields.planning_world_list_id.example).toBe('34');
     });
 });
 
