@@ -19,5 +19,7 @@ export interface CCConfig
     bbox: [number, number, number, number];     // Bounding box of generated tiles, in CRS epsg:3857 in form: [w, s, e, n]
     basemapTileUrl: string;
     baseAttribution: string;
+
+    communityHeritageQuestion?: boolean;        // Show and accept the question on a building's importance to a community (can reveal sacred places; ADR-0037)
 }
 

@@ -19,6 +19,11 @@ import { LogicalDataEntry } from '../data-components/logical-data-entry/logical-
 import PlanningDataOfficialDataEntry from '../data-components/planning-data-entry';
 import UserOpinionEntry from '../data-components/user-opinion-data-entry';
 import NumericDataEntryWithFormattedLink from '../data-components/numeric-data-entry-with-formatted-link';
+import { MultiSelectDataEntry } from '../data-components/multi-select-data-entry';
+import TextboxDataEntry from '../data-components/textbox-data-entry';
+import { CCConfig } from '../../../cc-config';
+
+const config: CCConfig = require('../../../cc-config.json');
 
 const currentTimestamp = new Date().valueOf();
 const milisecondsInYear = 1000 * 60 * 60 * 24 * 365;
@@ -300,7 +305,7 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                 Help us produce the most accurate map possible of Ghana's protected buildings: national monuments, World Heritage Sites and buildings in conservation areas. Please add data if missing or click "Verify" where entries are correct.
                 </InfoBox>
                 <div className={`alert alert-dark`} role="alert" style={{ fontSize: 13, backgroundColor: "#f6f8f9" }}>
-                    <i><div><u>Disclaimer</u>: National monuments are declared by the <a href="https://gmmb.gov.gh/">Ghana Museums and Monuments Board</a>, and World Heritage Sites are listed by <a href="https://whc.unesco.org/en/statesparties/gh">UNESCO</a>. Please check all data against these official sources where used for planning purposes.</div></i>
+                    <i><div><u>Disclaimer</u>: Entries here come from contributors. Where they are used for planning purposes, please check them with the <a href="https://gmmb.gov.gh/">Ghana Museums and Monuments Board</a>, which looks after national monuments, and against <a href="https://whc.unesco.org/en/statesparties/gh">UNESCO's World Heritage List</a>.</div></i>
                 </div>
                 {props.mapColourScale != "planning_combined" ?
                     <button type="button" className={`map-switcher-inline disabled-state btn btn-outline btn-outline-dark key-button`} onClick={switchToBuildingProtectionMapStyle}>
@@ -376,6 +381,139 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                     user_verified_as={props.user_verified.planning_listed}
                     verified_count={props.building.verified.planning_listed}
                 />
+                {props.building.planning_listed != null &&
+                    <>
+                        <SelectDataEntry
+                            title={dataFields.planning_listed_source_type.title}
+                            slug="planning_listed_source_type"
+                            value={props.building.planning_listed_source_type}
+                            mode={props.mode}
+                            copy={props.copy}
+                            onChange={props.onChange}
+                            tooltip={dataFields.planning_listed_source_type.tooltip}
+                            options={dataFields.planning_listed_source_type.items}
+                            placeholder={dataFields.planning_listed_source_type.example}
+                        />
+                        <Verification
+                            slug="planning_listed_source_type"
+                            allow_verify={props.user !== undefined && props.building.planning_listed_source_type !== null && !props.edited}
+                            onVerify={props.onVerify}
+                            user_verified={props.user_verified.hasOwnProperty("planning_listed_source_type")}
+                            user_verified_as={props.user_verified.planning_listed_source_type}
+                            verified_count={props.building.verified.planning_listed_source_type}
+                        />
+                        {(props.building.planning_listed_source_type == dataFields.planning_listed_source_type.items[0] ||
+                            props.building.planning_listed_source_type == dataFields.planning_listed_source_type.items[1] ||
+                            props.building.planning_listed_source_type == null) ? <></> :
+                            <MultiDataEntry
+                                slug='planning_listed_source_links'
+                                title={dataFields.planning_listed_source_links.title}
+                                tooltip={dataFields.planning_listed_source_links.tooltip}
+                                isUrl={true}
+                                placeholder={'https://...'}
+                                editableEntries={true}
+                                value={props.building.planning_listed_source_links}
+                                onChange={props.onChange}
+                                mode={props.mode}
+                                copy={props.copy}
+                            />
+                        }
+                    </>
+                }
+                {/*
+                  * National monument in plain words, with how the contributor knows as a source; importance to a
+                  * community only where the city setting switches it on, as it can reveal sacred places.
+                  * Ticket: docs/tickets/location-search/issues/30-heritage-question-for-ghana.md (ADR-0037)
+                  */}
+                {config.communityHeritageQuestion === true &&
+                    <>
+                        <hr/>
+                        <div className={`alert alert-dark`} role="alert" style={{ fontSize: 13, backgroundColor: "#f6f8f9" }}>
+                            <i>Please do not add places that their custodians want kept private, and do not write personal names.</i>
+                        </div>
+                        <LogicalDataEntry
+                            slug='heritage_community_importance'
+                            title={dataFields.heritage_community_importance.title}
+                            tooltip={dataFields.heritage_community_importance.tooltip}
+                            value={props.building.heritage_community_importance}
+                            copy={props.copy}
+                            onChange={props.onChange}
+                            mode={props.mode}
+                        />
+                        <Verification
+                            slug="heritage_community_importance"
+                            allow_verify={props.user !== undefined && props.building.heritage_community_importance !== null && !props.edited}
+                            onVerify={props.onVerify}
+                            user_verified={props.user_verified.hasOwnProperty("heritage_community_importance")}
+                            user_verified_as={props.user_verified.heritage_community_importance}
+                            verified_count={props.building.verified.heritage_community_importance}
+                        />
+                        {props.building.heritage_community_importance === true &&
+                            <>
+                                <MultiSelectDataEntry
+                                    slug='heritage_community_recognised_by'
+                                    title={dataFields.heritage_community_recognised_by.title}
+                                    value={props.building.heritage_community_recognised_by}
+                                    onChange={props.onChange}
+                                    options={
+                                        Object.entries(dataFields.heritage_community_recognised_by.fields)
+                                        .map(([key, definition]) => ({
+                                            key,
+                                            label: definition.title
+                                        }))
+                                    }
+                                    mode={props.mode}
+                                    copy={props.copy}
+                                />
+                                <TextboxDataEntry
+                                    slug='heritage_community_importance_why'
+                                    title={dataFields.heritage_community_importance_why.title}
+                                    tooltip={dataFields.heritage_community_importance_why.tooltip}
+                                    value={props.building.heritage_community_importance_why}
+                                    onChange={props.onChange}
+                                    mode={props.mode}
+                                    copy={props.copy}
+                                    maxLength={300}
+                                />
+                                <SelectDataEntry
+                                    title={dataFields.heritage_community_importance_source_type.title}
+                                    slug="heritage_community_importance_source_type"
+                                    value={props.building.heritage_community_importance_source_type}
+                                    mode={props.mode}
+                                    copy={props.copy}
+                                    onChange={props.onChange}
+                                    tooltip={dataFields.heritage_community_importance_source_type.tooltip}
+                                    options={dataFields.heritage_community_importance_source_type.items}
+                                    placeholder={dataFields.heritage_community_importance_source_type.example}
+                                />
+                                <Verification
+                                    slug="heritage_community_importance_source_type"
+                                    allow_verify={props.user !== undefined && props.building.heritage_community_importance_source_type !== null && !props.edited}
+                                    onVerify={props.onVerify}
+                                    user_verified={props.user_verified.hasOwnProperty("heritage_community_importance_source_type")}
+                                    user_verified_as={props.user_verified.heritage_community_importance_source_type}
+                                    verified_count={props.building.verified.heritage_community_importance_source_type}
+                                />
+                                {(props.building.heritage_community_importance_source_type == dataFields.heritage_community_importance_source_type.items[0] ||
+                                    props.building.heritage_community_importance_source_type == dataFields.heritage_community_importance_source_type.items[1] ||
+                                    props.building.heritage_community_importance_source_type == null) ? <></> :
+                                    <MultiDataEntry
+                                        slug='heritage_community_importance_source_links'
+                                        title={dataFields.heritage_community_importance_source_links.title}
+                                        tooltip={dataFields.heritage_community_importance_source_links.tooltip}
+                                        isUrl={true}
+                                        placeholder={'https://...'}
+                                        editableEntries={true}
+                                        value={props.building.heritage_community_importance_source_links}
+                                        onChange={props.onChange}
+                                        mode={props.mode}
+                                        copy={props.copy}
+                                    />
+                                }
+                            </>
+                        }
+                    </>
+                }
                 <hr/>
                 <LogicalDataEntry
                     slug='planning_in_conservation_area'
