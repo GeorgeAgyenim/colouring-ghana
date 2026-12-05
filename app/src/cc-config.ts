@@ -15,10 +15,11 @@ export interface CCConfig
     initialZoomLevel: number;                   // Initial Zoom Level 
 
     postcode: string;                           // Alternative for "Postcode" text (i.e. "Zip Code")
-    energy_rating: string;                      // Official Environmental Energy Rating (BREEAM Rating in UK)
 
     bbox: [number, number, number, number];     // Bounding box of generated tiles, in CRS epsg:3857 in form: [w, s, e, n]
     basemapTileUrl: string;
     baseAttribution: string;
+
+    communityHeritageQuestion?: boolean;        // Show and accept the question on a building's importance to a community (can reveal sacred places; ADR-0037)
 }
 

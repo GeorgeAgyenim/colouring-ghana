@@ -11,9 +11,6 @@ const router = express.Router();
 // GET buildings at point
 router.get('/locate', buildingController.getBuildingsByLocation);
 
-// GET buildings by reference (UPRN/TOID or other identifier)
-router.get('/reference', buildingController.getBuildingsByReference);
-
 router.get('/revision', buildingController.getLatestRevisionId);
 
 router.route('/:building_id.json')
@@ -22,9 +19,6 @@ router.route('/:building_id.json')
     // POST building updates
     .post(buildingController.updateBuildingById);
 
-
-// GET building UPRNs
-router.get('/:building_id/uprns.json', buildingController.getBuildingUPRNsById);
 
 router.get('/:building_id/planning_data.json', buildingController.getBuildingPlanningDataById);
 

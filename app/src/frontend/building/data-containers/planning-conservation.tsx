@@ -19,6 +19,11 @@ import { LogicalDataEntry } from '../data-components/logical-data-entry/logical-
 import PlanningDataOfficialDataEntry from '../data-components/planning-data-entry';
 import UserOpinionEntry from '../data-components/user-opinion-data-entry';
 import NumericDataEntryWithFormattedLink from '../data-components/numeric-data-entry-with-formatted-link';
+import { MultiSelectDataEntry } from '../data-components/multi-select-data-entry';
+import TextboxDataEntry from '../data-components/textbox-data-entry';
+import { CCConfig } from '../../../cc-config';
+
+const config: CCConfig = require('../../../cc-config.json');
 
 const currentTimestamp = new Date().valueOf();
 const milisecondsInYear = 1000 * 60 * 60 * 24 * 365;
@@ -94,7 +99,7 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                         <InfoBox>
                             This section provides data on active applications. We define these as applications with any activity in the last year.
                             <br />
-                            To comment on an application follow the application link if provided, or visit the relevant local authority's planning page.
+                            To comment on an application follow the application link if provided, or contact the Physical Planning Department of the district assembly for the area.
                         </InfoBox>
                         {props.mapColourScale != "planning_applications_status_all" ?
                             <button type="button" className={`map-switcher-inline disabled-state btn btn-outline btn-outline-dark key-button sub-subcategory-button`} onClick={switchToAllPlanningApplicationsMapStyle}>
@@ -110,7 +115,7 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                                     props.building.planning_data.length > 0 ?
                                         "Only past application data is currently available for this site"
                                         :
-                                        "No live planning data are currently available for this building from the Planning London Datahub."
+                                        "No planning data are currently available for this building from the Physical Planning Department."
                                 }
                             />
                         : <></>
@@ -223,14 +228,14 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                             </>
                         }
                         <InfoBox>
-                            If you feel there are incorrect or missing data relating to this building please contact:  
-                            planningdata@London.gov.uk
+                            If you feel there are incorrect or missing data relating to this building, please contact the
+                            Physical Planning Department of the district assembly for the area.
                         </InfoBox>
                     </DataEntryGroup>
                 </DataEntryGroup>
                 <DataEntryGroup name="Past Applications" collapsed={subcat==null || subcat!="4"}>
                     <InfoBox>
-                        This section provides data on past applications where available from the GLA, including those with no decision in over a year
+                        This section provides data on past applications where available from the Physical Planning Department, including those with no decision in over a year
                     </InfoBox>
                     {props.mapColourScale != "planning_applications_status_recent" ?
                         <button type="button" className={`map-switcher-inline disabled-state btn btn-outline btn-outline-dark key-button no-left-margin`} onClick={switchToLastTwelveMonthsMapStyle}>
@@ -253,7 +258,7 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                                 props.building.planning_data.length > 0 ?
                                     "Only current application data is currently available for this site"
                                     :
-                                    "No live planning data are currently available for this building from the Planning London Datahub."
+                                    "No planning data are currently available for this building from the Physical Planning Department."
                             }
                         />
                     : <></>
@@ -294,76 +299,13 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                         <></>
                     }
                 </DataEntryGroup>
-                <DataEntryGroup name="Planning Zones" collapsed={subcat==null || subcat!="6"}>
-                    <InfoBox>
-                        To view planning zone data for London click the buttons below. You may need to <u>zoom out</u>.
-                        Information on whether a specific building is in a zone will be added automatically in future.
-                    </InfoBox>
-                    <div className={`alert alert-dark`} role="alert" style={{ fontSize: 13, backgroundColor: "#f6f8f9" }}>
-                        <i>
-                            Data in this section comes from <a href="https://www.london.gov.uk/programmes-strategies/planning/digital-planning/planning-london-datahub">the Greater London Authority's Planning London Datahub</a>. Please check the original GLA source when using for planning purposes.
-                            <br />
-                            Specific sources are mentioned in the footer of map for currently enabled layers.
-                        </i>
-                    </div>
-                    <LogicalDataEntry
-                        slug='planning_housing_zone'
-                        title={dataFields.planning_housing_zone.title}
-                        tooltip={dataFields.planning_housing_zone.tooltip}
-                        value={props.building.planning_housing_zone}
-                        copy={props.copy}
-                        onChange={props.onChange}
-                        mode={props.mode}
-                        disabled={true}
-                    />
-                    <LogicalDataEntry
-                        slug='planning_enterprise_zone'
-                        title={dataFields.planning_enterprise_zone.title}
-                        tooltip={dataFields.planning_enterprise_zone.tooltip}
-                        value={props.building.planning_enterprise_zone}
-                        copy={props.copy}
-                        onChange={props.onChange}
-                        mode={props.mode}
-                        disabled={true}
-                    />
-                    <LogicalDataEntry
-                        slug='planning_protected_vista'
-                        title={dataFields.planning_protected_vista.title}
-                        tooltip={dataFields.planning_protected_vista.tooltip}
-                        value={props.building.planning_protected_vista}
-                        copy={props.copy}
-                        onChange={props.onChange}
-                        mode={props.mode}
-                        disabled={true}
-                    />
-                    {/*
-                        <DataEntry
-                        title={dataFields.planning_glher_url.title}
-                        slug="planning_glher_url"
-                        value={props.building.planning_glher_url}
-                        mode={props.mode}
-                        copy={props.copy}
-                        onChange={props.onChange}
-                        isUrl={true}
-                        placeholder="Please add relevant link here"
-                        />
-                    <Verification
-                        slug="planning_glher_url"
-                        allow_verify={props.user !== undefined && props.building.planning_glher_url !== null && !props.edited}
-                        onVerify={props.onVerify}
-                        user_verified={props.user_verified.hasOwnProperty("planning_glher_url")}
-                        user_verified_as={props.user_verified.planning_glher_url}
-                        verified_count={props.building.verified.planning_glher_url}
-                        />
-                    */}
-                </DataEntryGroup>    
             </DataEntryGroup>
             <DataEntryGroup name="Heritage Assets & Building Protection" collapsed={subcat==null || subcat!="7"}>
                 <InfoBox>
-                Help us produce the most accurate map possible for London's designated/protected buildings. Please add data if missing or click "Verify" where entries are correct.
+                Help us produce the most accurate map possible of Ghana's protected buildings: national monuments, World Heritage Sites and buildings in conservation areas. Please add data if missing or click "Verify" where entries are correct.
                 </InfoBox>
                 <div className={`alert alert-dark`} role="alert" style={{ fontSize: 13, backgroundColor: "#f6f8f9" }}>
-                    <i><div><u>Disclaimer</u>:  Data for designated heritage assets has been accessed from the <a href="https://historicengland.org.uk/listing/the-list/">National Heritage List for England</a>. Source information for Conservation Area data can be accessed <a href="http://www.bedfordpark.net/leo/planning/">here</a>. Please note all data should be double checked against official sources where used for planning purposes'.</div></i>
+                    <i><div><u>Disclaimer</u>: Entries here come from contributors. Where they are used for planning purposes, please check them with the <a href="https://gmmb.gov.gh/">Ghana Museums and Monuments Board</a>, which looks after national monuments, and against <a href="https://whc.unesco.org/en/statesparties/gh">UNESCO's World Heritage List</a>.</div></i>
                 </div>
                 {props.mapColourScale != "planning_combined" ?
                     <button type="button" className={`map-switcher-inline disabled-state btn btn-outline btn-outline-dark key-button`} onClick={switchToBuildingProtectionMapStyle}>
@@ -371,47 +313,6 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                     </button>
                     :
                     <></>
-                }
-                <hr/>
-                <LogicalDataEntry
-                    slug='planning_heritage_at_risk'
-                    title={dataFields.planning_heritage_at_risk.title}
-                    tooltip={dataFields.planning_heritage_at_risk.tooltip}
-                    value={props.building.planning_heritage_at_risk}
-                    copy={props.copy}
-                    onChange={props.onChange}
-                    mode={props.mode}
-                />
-                <Verification
-                    slug="planning_heritage_at_risk"
-                    allow_verify={props.user !== undefined && props.building.planning_heritage_at_risk !== null && !props.edited}
-                    onVerify={props.onVerify}
-                    user_verified={props.user_verified.hasOwnProperty("planning_heritage_at_risk")}
-                    user_verified_as={props.user_verified.planning_heritage_at_risk}
-                    verified_count={props.building.verified.planning_heritage_at_risk}
-                />
-                {(props.building.planning_heritage_at_risk == null || props.building.planning_heritage_at_risk == false) ? <></> :
-                    <>
-                        <DataEntry
-                            title={dataFields.planning_heritage_at_risk_url.title}
-                            slug="planning_heritage_at_risk_url"
-                            value={props.building.planning_heritage_at_risk_url}
-                            tooltip={dataFields.planning_heritage_at_risk_url.tooltip}
-                            mode={props.mode}
-                            copy={props.copy}
-                            onChange={props.onChange}
-                            placeholder="Please add relevant link here"
-                            isUrl={true}
-                            />
-                        <Verification
-                            slug="planning_heritage_at_risk_url"
-                            allow_verify={props.user !== undefined && props.building.planning_heritage_at_risk_url !== null && !props.edited}
-                            onVerify={props.onVerify}
-                            user_verified={props.user_verified.hasOwnProperty("planning_heritage_at_risk_url")}
-                            user_verified_as={props.user_verified.planning_heritage_at_risk_url}
-                            verified_count={props.building.verified.planning_heritage_at_risk_url}
-                            />
-                    </>
                 }
                 <hr/>
                 <LogicalDataEntry
@@ -480,71 +381,137 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                     user_verified_as={props.user_verified.planning_listed}
                     verified_count={props.building.verified.planning_listed}
                 />
-                {(props.building.planning_listed == null || props.building.planning_listed == false) ? <></> :
+                {props.building.planning_listed != null &&
                     <>
                         <SelectDataEntry
-                            title={dataFields.planning_list_grade.title}
-                            slug="planning_list_grade"
-                            value={props.building.planning_list_grade}
+                            title={dataFields.planning_listed_source_type.title}
+                            slug="planning_listed_source_type"
+                            value={props.building.planning_listed_source_type}
                             mode={props.mode}
                             copy={props.copy}
                             onChange={props.onChange}
-                            tooltip={dataFields.planning_list_grade.tooltip}
-                            options={dataFields.planning_list_grade.items}
+                            tooltip={dataFields.planning_listed_source_type.tooltip}
+                            options={dataFields.planning_listed_source_type.items}
+                            placeholder={dataFields.planning_listed_source_type.example}
                         />
-                        <NumericDataEntryWithFormattedLink
-                            title={dataFields.planning_list_id.title}
-                            slug="planning_list_id"
-                            value={props.building.planning_list_id}
-                            tooltip={dataFields.planning_list_id.tooltip}
-                            mode={props.mode}
-                            copy={props.copy}
-                            onChange={props.onChange}
-                            placeholder="add ID here"
-                            linkTargetFunction={(id: String) => { return "https://historicengland.org.uk/listing/the-list/list-entry/" + id } }
-                            linkDescriptionFunction={(id: String) => { return "Historic England Link" } }
+                        <Verification
+                            slug="planning_listed_source_type"
+                            allow_verify={props.user !== undefined && props.building.planning_listed_source_type !== null && !props.edited}
+                            onVerify={props.onVerify}
+                            user_verified={props.user_verified.hasOwnProperty("planning_listed_source_type")}
+                            user_verified_as={props.user_verified.planning_listed_source_type}
+                            verified_count={props.building.verified.planning_listed_source_type}
                         />
+                        {(props.building.planning_listed_source_type == dataFields.planning_listed_source_type.items[0] ||
+                            props.building.planning_listed_source_type == dataFields.planning_listed_source_type.items[1] ||
+                            props.building.planning_listed_source_type == null) ? <></> :
+                            <MultiDataEntry
+                                slug='planning_listed_source_links'
+                                title={dataFields.planning_listed_source_links.title}
+                                tooltip={dataFields.planning_listed_source_links.tooltip}
+                                isUrl={true}
+                                placeholder={'https://...'}
+                                editableEntries={true}
+                                value={props.building.planning_listed_source_links}
+                                onChange={props.onChange}
+                                mode={props.mode}
+                                copy={props.copy}
+                            />
+                        }
                     </>
                 }
-                <hr/>
-                <LogicalDataEntry
-                    slug='planning_local_list'
-                    title={dataFields.planning_local_list.title}
-                    tooltip={dataFields.planning_local_list.tooltip}
-                    value={props.building.planning_local_list}
-                    copy={props.copy}
-                    onChange={props.onChange}
-                    mode={props.mode}
-                />
-                <Verification
-                    slug="planning_local_list"
-                    allow_verify={props.user !== undefined && props.building.planning_local_list !== null && !props.edited}
-                    onVerify={props.onVerify}
-                    user_verified={props.user_verified.hasOwnProperty("planning_local_list")}
-                    user_verified_as={props.user_verified.planning_local_list}
-                    verified_count={props.building.verified.planning_local_list}
-                />
-                {(props.building.planning_local_list == null || props.building.planning_local_list == false) ? <></> :
+                {/*
+                  * National monument in plain words, with how the contributor knows as a source; importance to a
+                  * community only where the city setting switches it on, as it can reveal sacred places.
+                  * Ticket: docs/tickets/location-search/issues/30-heritage-question-for-ghana.md (ADR-0037)
+                  */}
+                {config.communityHeritageQuestion === true &&
                     <>
-                        <DataEntry
-                            title={dataFields.planning_local_list_url.title}
-                            slug="planning_local_list_url"
-                            value={props.building.planning_local_list_url}
-                            tooltip={dataFields.planning_local_list_url.tooltip}
-                            mode={props.mode}
+                        <hr/>
+                        <div className={`alert alert-dark`} role="alert" style={{ fontSize: 13, backgroundColor: "#f6f8f9" }}>
+                            <i>Please do not add places that their custodians want kept private, and do not write personal names.</i>
+                        </div>
+                        <LogicalDataEntry
+                            slug='heritage_community_importance'
+                            title={dataFields.heritage_community_importance.title}
+                            tooltip={dataFields.heritage_community_importance.tooltip}
+                            value={props.building.heritage_community_importance}
                             copy={props.copy}
                             onChange={props.onChange}
-                            isUrl={true}
-                            placeholder="Please add relevant link here"
-                            />
+                            mode={props.mode}
+                        />
                         <Verification
-                            slug="planning_local_list_url"
-                            allow_verify={props.user !== undefined && props.building.planning_local_list_url !== null && !props.edited}
+                            slug="heritage_community_importance"
+                            allow_verify={props.user !== undefined && props.building.heritage_community_importance !== null && !props.edited}
                             onVerify={props.onVerify}
-                            user_verified={props.user_verified.hasOwnProperty("planning_local_list_url")}
-                            user_verified_as={props.user_verified.planning_local_list_url}
-                            verified_count={props.building.verified.planning_local_list_url}
-                            />
+                            user_verified={props.user_verified.hasOwnProperty("heritage_community_importance")}
+                            user_verified_as={props.user_verified.heritage_community_importance}
+                            verified_count={props.building.verified.heritage_community_importance}
+                        />
+                        {props.building.heritage_community_importance === true &&
+                            <>
+                                <MultiSelectDataEntry
+                                    slug='heritage_community_recognised_by'
+                                    title={dataFields.heritage_community_recognised_by.title}
+                                    value={props.building.heritage_community_recognised_by}
+                                    onChange={props.onChange}
+                                    options={
+                                        Object.entries(dataFields.heritage_community_recognised_by.fields)
+                                        .map(([key, definition]) => ({
+                                            key,
+                                            label: definition.title
+                                        }))
+                                    }
+                                    mode={props.mode}
+                                    copy={props.copy}
+                                />
+                                <TextboxDataEntry
+                                    slug='heritage_community_importance_why'
+                                    title={dataFields.heritage_community_importance_why.title}
+                                    tooltip={dataFields.heritage_community_importance_why.tooltip}
+                                    value={props.building.heritage_community_importance_why}
+                                    onChange={props.onChange}
+                                    mode={props.mode}
+                                    copy={props.copy}
+                                    maxLength={300}
+                                />
+                                <SelectDataEntry
+                                    title={dataFields.heritage_community_importance_source_type.title}
+                                    slug="heritage_community_importance_source_type"
+                                    value={props.building.heritage_community_importance_source_type}
+                                    mode={props.mode}
+                                    copy={props.copy}
+                                    onChange={props.onChange}
+                                    tooltip={dataFields.heritage_community_importance_source_type.tooltip}
+                                    options={dataFields.heritage_community_importance_source_type.items}
+                                    placeholder={dataFields.heritage_community_importance_source_type.example}
+                                />
+                                <Verification
+                                    slug="heritage_community_importance_source_type"
+                                    allow_verify={props.user !== undefined && props.building.heritage_community_importance_source_type !== null && !props.edited}
+                                    onVerify={props.onVerify}
+                                    user_verified={props.user_verified.hasOwnProperty("heritage_community_importance_source_type")}
+                                    user_verified_as={props.user_verified.heritage_community_importance_source_type}
+                                    verified_count={props.building.verified.heritage_community_importance_source_type}
+                                />
+                                {(props.building.heritage_community_importance_source_type == dataFields.heritage_community_importance_source_type.items[0] ||
+                                    props.building.heritage_community_importance_source_type == dataFields.heritage_community_importance_source_type.items[1] ||
+                                    props.building.heritage_community_importance_source_type == null) ? <></> :
+                                    <MultiDataEntry
+                                        slug='heritage_community_importance_source_links'
+                                        title={dataFields.heritage_community_importance_source_links.title}
+                                        tooltip={dataFields.heritage_community_importance_source_links.tooltip}
+                                        isUrl={true}
+                                        placeholder={'https://...'}
+                                        editableEntries={true}
+                                        value={props.building.heritage_community_importance_source_links}
+                                        onChange={props.onChange}
+                                        mode={props.mode}
+                                        copy={props.copy}
+                                    />
+                                }
+                            </>
+                        }
                     </>
                 }
                 <hr/>
@@ -576,10 +543,8 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                             copy={props.copy}
                             onChange={props.onChange}
                             isUrl={true}
-                            placeholder="Please add CA appraisal link here"
+                            placeholder="Please add relevant link here"
                             />
-                        {props.building.planning_in_conservation_area_url === "" ? "Our CA map records this building as not being within a CA. To help us verify this, please click ‘verify’ or, if info is incorrect, please add the local authority’s CA appraisal link." : "" }
-                        {props.building.planning_in_conservation_area_url === "identified as listed: please replace with links" ? "Our CA map records this building as being within a CA. To help us verify this information please add the local authority’s CA appraisal link and then click ‘verify’." : "" }
                         <Verification
                             slug="planning_in_conservation_area_url"
                             allow_verify={props.user !== undefined && props.building.planning_in_conservation_area_url !== null && !props.edited}
@@ -588,140 +553,6 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                             user_verified_as={props.user_verified.planning_in_conservation_area_url}
                             verified_count={props.building.verified.planning_in_conservation_area_url}
                         />
-                    </>
-                }
-                <hr/>
-                <LogicalDataEntry
-                    slug='planning_in_apa'
-                    title={dataFields.planning_in_apa.title}
-                    tooltip={dataFields.planning_in_apa.tooltip}
-                    value={props.building.planning_in_apa}
-                    copy={props.copy}
-                    onChange={props.onChange}
-                    mode={props.mode}
-                />
-                <Verification
-                    slug="planning_in_apa"
-                    allow_verify={props.user !== undefined && props.building.planning_in_apa !== null && !props.edited}
-                    onVerify={props.onVerify}
-                    user_verified={props.user_verified.hasOwnProperty("planning_in_apa")}
-                    user_verified_as={props.user_verified.planning_in_apa}
-                    verified_count={props.building.verified.planning_in_apa}
-                />
-                {(props.building.planning_in_apa == null || props.building.planning_in_apa == false) ? <></> :
-                    <>
-                        <DataEntry
-                            title={dataFields.planning_in_apa_url.title}
-                            slug="planning_in_apa_url"
-                            value={props.building.planning_in_apa_url}
-                            tooltip={dataFields.planning_in_apa_url.tooltip}
-                            mode={props.mode}
-                            copy={props.copy}
-                            onChange={props.onChange}
-                            isUrl={true}
-                            placeholder="Please add relevant link here"
-                            />
-                        <Verification
-                            slug="planning_in_apa_url"
-                            allow_verify={props.user !== undefined && props.building.planning_in_apa_url !== null && !props.edited}
-                            onVerify={props.onVerify}
-                            user_verified={props.user_verified.hasOwnProperty("planning_in_apa_url")}
-                            user_verified_as={props.user_verified.planning_in_apa_url}
-                            verified_count={props.building.verified.planning_in_apa_url}
-                            />
-                    </>
-                }
-                <hr/>
-                <LogicalDataEntry
-                    slug='planning_scientific_interest'
-                    title={dataFields.planning_scientific_interest.title}
-                    tooltip={dataFields.planning_scientific_interest.tooltip}
-                    value={props.building.planning_scientific_interest}
-                    copy={props.copy}
-                    onChange={props.onChange}
-                    mode={props.mode}
-                />
-                <Verification
-                    slug="planning_scientific_interest"
-                    allow_verify={props.user !== undefined && props.building.planning_scientific_interest !== null && !props.edited}
-                    onVerify={props.onVerify}
-                    user_verified={props.user_verified.hasOwnProperty("planning_scientific_interest")}
-                    user_verified_as={props.user_verified.planning_scientific_interest}
-                    verified_count={props.building.verified.planning_scientific_interest}
-                />
-                {(props.building.planning_scientific_interest == null || props.building.planning_scientific_interest == false) ? <></> :
-                    <>
-                        {/*<SelectDataEntry
-                            title={dataFields.planning_scientific_interest_source_type.title}
-                            slug="planning_scientific_interest_source_type"
-                            value={props.building.planning_scientific_interest_source_type}
-                            mode={props.mode}
-                            copy={props.copy}
-                            onChange={props.onChange}
-                            tooltip={dataFields.planning_scientific_interest_source_type.tooltip}
-                            options={dataFields.planning_scientific_interest_source_type.items}
-                            placeholder={dataFields.planning_scientific_interest_source_type.example}
-                        />
-                        {(props.building.planning_scientific_interest_source_type == dataFields.planning_scientific_interest_source_type.items[0] ||
-                            props.building.planning_scientific_interest_source_type == dataFields.planning_scientific_interest_source_type.items[1] ||
-                            props.building.planning_scientific_interest_source_type == null) ? <></> :
-                            <>
-                        */}
-                                <MultiDataEntry
-                                    title={dataFields.planning_scientific_interest_source_links.title}
-                                    slug="planning_scientific_interest_source_links"
-                                    value={props.building.planning_scientific_interest_source_links}
-                                    mode={props.mode}
-                                    copy={props.copy}
-                                    onChange={props.onChange}
-                                    tooltip={dataFields.planning_scientific_interest_source_links.tooltip}
-                                    placeholder="https://..."
-                                    editableEntries={true}
-                                    isUrl={true}
-                                />
-                            {/* </>
-                        }*/}
-                    </>
-                }
-                <hr/>
-                <LogicalDataEntry
-                    slug='planning_historic_area_assessment'
-                    title={dataFields.planning_historic_area_assessment.title}
-                    tooltip={dataFields.planning_historic_area_assessment.tooltip}
-                    value={props.building.planning_historic_area_assessment}
-                    copy={props.copy}
-                    onChange={props.onChange}
-                    mode={props.mode}
-                />
-                <Verification
-                    slug="planning_historic_area_assessment"
-                    allow_verify={props.user !== undefined && props.building.planning_historic_area_assessment !== null && !props.edited}
-                    onVerify={props.onVerify}
-                    user_verified={props.user_verified.hasOwnProperty("planning_historic_area_assessment")}
-                    user_verified_as={props.user_verified.planning_historic_area_assessment}
-                    verified_count={props.building.verified.planning_historic_area_assessment}
-                />
-                {(props.building.planning_historic_area_assessment == null || props.building.planning_historic_area_assessment == false) ? <></> :
-                    <>
-                        <DataEntry
-                            title={dataFields.planning_historic_area_assessment_url.title}
-                            slug="planning_historic_area_assessment_url"
-                            value={props.building.planning_historic_area_assessment_url}
-                            tooltip={dataFields.planning_historic_area_assessment_url.tooltip}
-                            mode={props.mode}
-                            copy={props.copy}
-                            onChange={props.onChange}
-                            isUrl={true}
-                            placeholder="Please add relevant link here"
-                            />
-                        <Verification
-                            slug="planning_historic_area_assessment_url"
-                            allow_verify={props.user !== undefined && props.building.planning_historic_area_assessment_url !== null && !props.edited}
-                            onVerify={props.onVerify}
-                            user_verified={props.user_verified.hasOwnProperty("planning_historic_area_assessment_url")}
-                            user_verified_as={props.user_verified.planning_historic_area_assessment_url}
-                            verified_count={props.building.verified.planning_historic_area_assessment_url}
-                            />
                     </>
                 }
             </DataEntryGroup>  

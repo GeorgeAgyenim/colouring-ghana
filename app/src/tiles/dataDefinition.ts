@@ -682,25 +682,18 @@ const LAYER_QUERIES = {
             geometry_id,
             (
                 CASE
-                    WHEN planning_list_grade = 'I' THEN 'Grade I Listed'
-                    WHEN planning_list_grade = 'II*' THEN 'Grade II* Listed'
-                    WHEN planning_list_grade = 'II' THEN 'Grade II Listed'
-                    WHEN planning_local_list_url <> '' THEN 'Locally Listed'
-                    WHEN planning_heritage_at_risk_url <> '' THEN 'Heritage at Risk'
+                    WHEN planning_listed THEN 'National monument'
                     WHEN planning_world_list_id IS NOT NULL THEN 'In World Heritage Site'
-                    WHEN planning_in_apa_url <> '' THEN 'In Archaeological Priority Area'
                     ELSE 'None'
                 END
             ) AS listing_type,
-            planning_in_conservation_area_url <> '' AS planning_in_conservation_area
+            (planning_in_conservation_area OR planning_in_conservation_area_url <> '') IS TRUE AS planning_in_conservation_area
         FROM buildings
         WHERE
-            planning_list_grade IS NOT NULL
+            planning_listed
+            OR planning_in_conservation_area
             OR planning_in_conservation_area_url <> ''
-            OR planning_local_list_url <> ''
             OR planning_world_list_id IS NOT NULL
-            OR planning_heritage_at_risk_url <> ''
-            OR planning_in_apa_url <> ''
             `,
     planning_world_heritage_buildings: `
         SELECT
@@ -737,14 +730,6 @@ const LAYER_QUERIES = {
             buildings
         WHERE
             planning_in_conservation_area_url = true`,
-    sust_dec: `
-        SELECT
-            geometry_id,
-            sust_dec::text AS sust_dec
-        FROM
-            buildings
-        WHERE
-            sust_dec IS NOT NULL`,
     building_attachment_form: `
         SELECT
             geometry_id,
@@ -850,12 +835,6 @@ const LAYER_QUERIES = {
         FROM
             buildings
         WHERE energy_green_roof IS NOT NULL`,
-    sust_aggregate_estimate_epc: `
-        SELECT
-            geometry_id,
-            sust_aggregate_estimate_epc::text AS sust_aggregate_estimate_epc
-        FROM
-            buildings`,
     context_walkability_index: `
         SELECT
             geometry_id,

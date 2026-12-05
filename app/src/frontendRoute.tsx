@@ -7,7 +7,6 @@ import serialize from 'serialize-javascript';
 
 import {
     getBuildingById,
-    getBuildingUPRNsById,
     getBuildingPlanningDataById,
     getLatestRevisionId,
     getUserVerifiedAttributes
@@ -49,13 +48,12 @@ const frontendRoute = asyncController(async (req: express.Request, res: express.
     }
 
     try {
-        let [user, building, uprns, planningData, userVerified, latestRevisionId] = await Promise.all([
+        let [user, building, planningData, userVerified, latestRevisionId] = await Promise.all([
             userId ? getUserById(userId) : undefined,
             isBuilding ? getBuildingById(
                 buildingId,
                 { userDataOptions: userId ? { userId, userAttributes: true } : null }
             ) : undefined,
-            isBuilding ? getBuildingUPRNsById(buildingId) : undefined,
             isBuilding ? getBuildingPlanningDataById(buildingId) : undefined,
             (isBuilding && userId) ? getUserVerifiedAttributes(buildingId, userId) : {},
             getLatestRevisionId()
@@ -73,9 +71,6 @@ const frontendRoute = asyncController(async (req: express.Request, res: express.
             // docs/tickets/location-search/issues/16-server-draws-the-default-category.md
             Object.assign(data.building, data.building.user_attributes);
             delete data.building.user_attributes;
-        }
-        if (data.building != null) {
-            data.building.uprns = uprns;
         }
         if (data.building != null) {
             data.building.planning_data = planningData;

@@ -5,9 +5,9 @@
  * Ticket: docs/tickets/location-search/issues/17-small-error-and-page-fixes.md
  *
  * The plain error pages in public/ (404.html, 500.html) are copied from Colouring London. They are served
- * as files by express.static at /404.html and /500.html, which is /colouringghana/404.html behind the
- * proxy; nothing in the app sends them in place of another page. They name this project, and every link
- * on them is relative to the page, so it stays inside the site wherever the site is served.
+ * as files by express.static at /404.html and /500.html (under the base path when SUBDIRECTORY is set);
+ * nothing in the app sends them in place of another page. They name this project, and every link on them
+ * is relative to the page, so it stays inside the site wherever the site is served.
  */
 import fs from 'fs';
 import path from 'path';

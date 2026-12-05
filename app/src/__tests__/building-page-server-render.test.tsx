@@ -39,7 +39,6 @@ jest.mock('../api/services/building/base', () => ({
         }
         return Promise.resolve({ ...building });
     },
-    getBuildingUPRNsById: () => Promise.resolve([]),
     getBuildingPlanningDataById: () => Promise.resolve([]),
     getLatestRevisionId: () => Promise.resolve('1'),
     // the signed-in visitor has verified the building's year

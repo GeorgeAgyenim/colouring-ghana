@@ -16,7 +16,6 @@ import ContactPage from './pages/contact';
 import DataAccuracyPage from './pages/data-accuracy';
 import DataExtracts from './pages/data-extracts';
 import LeaderboardPage from './pages/leaderboard';
-import OrdnanceSurveyLicencePage from './pages/ordnance-survey-licence';
 import PrivacyPolicyPage from './pages/privacy-policy';
 import ForgottenPassword from './user/forgotten-password';
 import { Login } from './user/login';
@@ -67,7 +66,6 @@ export const App: React.FC<AppProps> = props => {
                     <AuthRoute exact path="/sign-up.html" component={SignUp} />
                     <PrivateRoute exact path="/my-account.html" component={MyAccountPage} />
                     <Route exact path="/privacy-policy.html" component={PrivacyPolicyPage} />
-                    <Route exact path="/ordnance-survey-licence.html" component={OrdnanceSurveyLicencePage} />
                     <Route exact path="/data-accuracy.html" component={DataAccuracyPage} />
                     <Route exact path="/data-extracts.html" component={DataExtracts} />
                     <Route exact path="/contact.html" component={ContactPage} />

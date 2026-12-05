@@ -69,8 +69,12 @@ describe('the privacy policy', () => {
         expect(privacyPolicy.linkAddresses).toContain(dataProtectionCommissionWebsite);
     });
 
-    test('says where the data is stored', () => {
-        expect(privacyPolicy.text).toContain('Concordia University');
+    test('says where the data is stored, without naming the old Concordia server', () => {
+        expect(privacyPolicy.text).toContain('stored in a database on a secure cloud server that hosts this website');
+        expect(privacyPolicy.text).toContain('Only the project team can access the database.');
+        for (const oldHost of ['Concordia', 'Montréal', 'ngci']) {
+            expect(privacyPolicy.text).not.toContain(oldHost);
+        }
     });
 });
 
