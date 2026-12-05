@@ -14,7 +14,7 @@
     "postcode": "Postcode",
 
     "communityHeritageQuestion": false,
-    "bbox": [-179875.4368,740827.6781,-162753.5425,749484.1716],
+    "bbox": [-179875.4368,740500.0000,-162753.5425,749484.1716],
 
     "basemapTileUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     "baseAttribution": "Building attribute data is © Colouring Cities contributors. Basemap © <a href=https://www.openstreetmap.org/copyright>OpenStreetMap contributors</a>."
