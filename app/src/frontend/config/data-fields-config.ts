@@ -1295,7 +1295,7 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
     planning_listed: {
         category: Category.UrbanInfrastructure,
         title: "Is this building a national monument?",
-        tooltip: "National monuments are buildings and sites protected by the state, such as the forts and castles, the Asante shrine houses and Larabanga Mosque. Leave blank if you don't know.",
+        tooltip: "National monuments are buildings and sites protected by the state, such as the forts and castles and the Asante shrine houses. Leave blank if you don't know.",
         example: true,
     },
     planning_listed_source_type: {
@@ -1395,7 +1395,7 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
         category: Category.UrbanInfrastructure,
         title: "Please add the World Heritage Site ID:",
         tooltip: "Add the ID of the building/site on the UNESCO World Heritage Site registry. A link to the relevant resource will be generated automatically.",
-        example: "488",
+        example: "34",
     },
     planning_glher_url: {
         category: Category.UrbanInfrastructure,

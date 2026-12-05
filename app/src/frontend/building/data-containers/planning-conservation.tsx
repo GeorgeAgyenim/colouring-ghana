@@ -305,7 +305,7 @@ const PlanningConservationView: React.FunctionComponent<CategoryViewProps> = (pr
                 Help us produce the most accurate map possible of Ghana's protected buildings: national monuments, World Heritage Sites and buildings in conservation areas. Please add data if missing or click "Verify" where entries are correct.
                 </InfoBox>
                 <div className={`alert alert-dark`} role="alert" style={{ fontSize: 13, backgroundColor: "#f6f8f9" }}>
-                    <i><div><u>Disclaimer</u>: Entries here come from contributors. Where they are used for planning purposes, please check them with the <a href="https://gmmb.gov.gh/">Ghana Museums and Monuments Board</a>, which looks after national monuments, and against <a href="https://whc.unesco.org/en/statesparties/gh">UNESCO's World Heritage List</a>.</div></i>
+                    <i><div><u>Disclaimer</u>: Entries here come from contributors. Where they are used for planning purposes, please check them with the <a href="https://gmmb.gov.gh/">Ghana Museums and Monuments Board</a>, the government agency that looks after Ghana's museums and national monuments, and against <a href="https://whc.unesco.org/en/statesparties/gh">UNESCO's World Heritage List</a>.</div></i>
                 </div>
                 {props.mapColourScale != "planning_combined" ?
                     <button type="button" className={`map-switcher-inline disabled-state btn btn-outline btn-outline-dark key-button`} onClick={switchToBuildingProtectionMapStyle}>
