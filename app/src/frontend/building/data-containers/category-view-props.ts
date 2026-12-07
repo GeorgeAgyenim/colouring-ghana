@@ -6,6 +6,8 @@ interface CopyProps {
     toggleCopying: () => void;
     toggleCopyAttribute: (key: string) => void;
     copyingKey: (key: string) => boolean;
+    /** Says a field is shown with a "Copy" tick box; call the function returned when the tick box goes */
+    registerCopyable: (key: string) => () => void;
 }
 
 interface CategoryViewProps {
