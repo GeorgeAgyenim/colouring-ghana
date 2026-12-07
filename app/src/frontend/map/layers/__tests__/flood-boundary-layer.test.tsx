@@ -1,15 +1,18 @@
 /**
  * The flood zones map layer: switched on and off like the Regions and Districts layers; the file downloaded once,
- * the first time it is switched on; the two risk levels (DN 4 high, 5 very high) drawn in their own colours,
- * restyled with the map theme and keyed in the legend; taps pass through to the map (no popup); the source
- * credited in the map's corner while it is on.
+ * the first time it is switched on; the two risk levels (DN 4 high, 5 very high) drawn in one colour at two
+ * densities, the same on both map themes, and keyed in the legend; taps pass through to the map (no popup); the source
+ * credited, with its caveat (not an official hazard map), in the map's corner while it is on; colours kept apart from
+ * every building colour (ADR-0041).
  * Ticket: docs/tickets/location-search/issues/32-flood-zones-layer.md (ADR-0029)
  *
  * The real map (Leaflet) is rendered on a canvas that records the colours it is given, since jsdom has neither a
  * canvas nor what Leaflet's SVG renderer needs. The switch's place in the layer options is checked in
  * map-layer-options.test.tsx.
  */
+import fs from 'fs';
 import L from 'leaflet';
+import path from 'path';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { act } from 'react-dom/test-utils';
@@ -19,7 +22,7 @@ import { apiGet } from '../../../apiHelpers';
 import { DisplayPreferencesProvider, useDisplayPreferences } from '../../../displayPreferences-context';
 import { FloodSwitcher } from '../../boundary-switcher';
 import ThemeSwitcher from '../../theme-switcher';
-import { FLOOD_ZONES_ATTRIBUTION, FloodBoundaryLayer, FloodLegendKeys, floodStyle } from '../flood-boundary-layer';
+import { FLOOD_COLOUR, FLOOD_ZONES_ATTRIBUTION, FloodBoundaryLayer, FloodLegendKeys, floodStyle } from '../flood-boundary-layer';
 
 jest.mock('../../../apiHelpers');
 
@@ -55,15 +58,18 @@ describe('<FloodBoundaryLayer />', () => {
     let map: L.Map;
     let fills: string[];
     let strokes: string[];
+    let alphas: number[];
 
     beforeEach(() => {
         fills = [];
         strokes = [];
+        alphas = [];
         HTMLCanvasElement.prototype.getContext = (() => new Proxy({}, {
             get: () => () => undefined,
             set: (_, property, value) => {
                 if (property === 'fillStyle') {fills.push(String(value));}
                 if (property === 'strokeStyle') {strokes.push(String(value));}
+                if (property === 'globalAlpha') {alphas.push(Number(value));}
                 return true;
             }
         })) as unknown as typeof originalGetContext;
@@ -139,19 +145,24 @@ describe('<FloodBoundaryLayer />', () => {
         expect(attribution()).not.toContain(FLOOD_ZONES_ATTRIBUTION);
     });
 
-    test('switched on: downloaded once, both levels drawn in their own colours, keyed in the legend, and credited in the corner', async () => {
+    test('switched on: downloaded once, both levels drawn in the flood colour at their own density, keyed in the legend, and credited in the corner', async () => {
         await pressFloodSwitch();
 
         expect(floodSwitch().textContent).toBe('Flood zones on');
         expect(apiGetMock).toHaveBeenCalledTimes(1);
         expect(apiGetMock).toHaveBeenCalledWith(FLOOD_URL);
-        const high = floodStyle(4, 'night');
-        const veryHigh = floodStyle(5, 'night');
-        expect(high.fillColor).not.toBe(veryHigh.fillColor);
-        expect(fills).toEqual(expect.arrayContaining([high.fillColor, veryHigh.fillColor]));
-        expect(strokes).toEqual(expect.arrayContaining([high.color, veryHigh.color]));
+        const high = floodStyle(4);
+        const veryHigh = floodStyle(5);
+        // one colour, both edges solid; the levels differ by how dense the tint is
+        expect(fills).toContain(FLOOD_COLOUR);
+        expect(strokes).toContain(FLOOD_COLOUR);
+        expect(veryHigh.fillOpacity).toBeGreaterThan(high.fillOpacity);
+        expect(alphas).toEqual(expect.arrayContaining([high.fillOpacity, veryHigh.fillOpacity]));
+        expect([high.dashArray, veryHigh.dashArray]).toEqual([undefined, undefined]);
+        expect(Array.from(container.querySelectorAll<HTMLElement>('.flood-legend .key')).map(key => key.style.borderStyle))
+            .toEqual(['solid', 'solid']);
         expect(legendKeys()).toEqual(['High flood risk zone', 'Very high flood risk zone']);
-        expect(attribution()).toContain('Flood zones: Geomatic Engineering Department, KNUST');
+        expect(attribution()).toContain('Flood zones: Geomatic Engineering Department, KNUST (not an official hazard map)');
 
         await pressFloodSwitch();
         expect(legendKeys()).toEqual([]);
@@ -162,14 +173,22 @@ describe('<FloodBoundaryLayer />', () => {
         expect(apiGetMock).toHaveBeenCalledTimes(1);
     });
 
-    test('switching the map theme redraws the zones in that theme\'s colours', async () => {
+    test('the zones and their legend keys look the same on both map themes', async () => {
         await pressFloodSwitch();
-        fills = [];
+        const zoneLooks = () => {
+            const found: string[] = [];
+            map.eachLayer(layer => {
+                if (layer instanceof L.Path) {found.push(`${layer.options.color} ${layer.options.fillOpacity}`);}
+            });
+            return found.sort();
+        };
+        const keyLooks = () => Array.from(container.querySelectorAll<HTMLElement>('.flood-legend .key')).map(key => key.getAttribute('style'));
+        const before = { zones: zoneLooks(), keys: keyLooks() };
+        expect(before.zones).toHaveLength(2);
 
         await switchTheme();
 
-        expect(fills).toEqual(expect.arrayContaining([floodStyle(4, 'light').fillColor, floodStyle(5, 'light').fillColor]));
-        expect(fills).not.toContain(floodStyle(4, 'night').fillColor);
+        expect({ zones: zoneLooks(), keys: keyLooks() }).toEqual(before);
     });
 
     test('a tap on a zone opens nothing and reaches the map, which selects the building under it', async () => {
@@ -199,4 +218,49 @@ describe('<FloodBoundaryLayer />', () => {
         expect(container.querySelector('.map-message')).toBeNull();
         expect(legendKeys()).toEqual(['High flood risk zone', 'Very high flood risk zone']);
     });
+
+    test('the flood colour stays apart from every building colour', () => {
+        const styles = fs.readFileSync(path.join(__dirname, '../../../../../map_styles/polygon.xml'), 'utf8');
+        const buildingColours = Array.from(new Set(styles.match(/fill="#[0-9a-fA-F]{6}"/g).map(fill => fill.slice(6, 13))));
+        expect(buildingColours.length).toBeGreaterThan(100);
+
+        const nearest = Math.min(...buildingColours.map(building => colourDifference(FLOOD_COLOUR, building)));
+        // 15 and over reads as a different colour at a glance; the old blues were 2 to 14 (ADR-0041)
+        expect(nearest).toBeGreaterThanOrEqual(15);
+    });
+
+    test('the two levels\' tints can be told apart over the buildings on both map themes', () => {
+        // the neutral buildings of the light and the night map (map_styles/polygon.xml)
+        for (const building of ['#cccccc', '#303044']) {
+            const high = overlay(FLOOD_COLOUR, floodStyle(4).fillOpacity, building);
+            const veryHigh = overlay(FLOOD_COLOUR, floodStyle(5).fillOpacity, building);
+            expect(colourDifference(high, veryHigh)).toBeGreaterThanOrEqual(15);
+        }
+    });
 });
+
+/** A #rrggbb colour laid at an opacity over another, as the map draws a see-through fill. */
+function overlay(colour: string, opacity: number, under: string): string {
+    const channels = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const under255 = channels(under);
+    return '#' + channels(colour)
+        .map((value, i) => Math.round(opacity * value + (1 - opacity) * under255[i]).toString(16).padStart(2, '0'))
+        .join('');
+}
+
+/** The CIE76 colour difference (ΔE) of two #rrggbb colours, in CIE Lab with a D65 white. */
+function colourDifference(a: string, b: string): number {
+    const [l1, a1, b1] = toLab(a);
+    const [l2, a2, b2] = toLab(b);
+    return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
+
+function toLab(hex: string): [number, number, number] {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+    const f = (t: number) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
