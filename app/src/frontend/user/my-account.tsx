@@ -42,9 +42,6 @@ export const MyAccountPage: React.FC = () => {
         );
     }
 
-    const issuesURL = config.githubURL + "/issues";
-    const discussURL = config.githubURL + "/discussions";
-
     return (
         <article>
             <section className="main-col">
@@ -52,9 +49,7 @@ export const MyAccountPage: React.FC = () => {
                 {!userError && (<>
                     <h1 className="h1">Welcome, {user.username}!</h1>
                     <p>
-                        Colouring {config.cityName} is under active development. Please{' '}
-                        <a href={discussURL}>discuss suggestions for improvements</a> and{' '}
-                        <a href={issuesURL}> report issues or problems</a>.
+                        Colouring {config.cityName} is under active development.
                     </p>
                     <p>
                         For reference, here are the{' '}
@@ -89,7 +84,7 @@ export const MyAccountPage: React.FC = () => {
                     </form>
 
                     <h3 className="h3">Open Source Code</h3>
-                    Colouring {config.cityName} site code is developed at <a href={config.githubURL}>colouring-cities</a> on Github
+                    Colouring {config.cityName} site code is developed on GitHub at <a href={config.githubURL}>{config.githubURL}</a>
 
                     <hr />
 

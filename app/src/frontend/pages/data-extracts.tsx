@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 
 import { dateReviver } from '../../helpers';
 import { apiGet } from '../apiHelpers';
+import { CCConfig } from '../../cc-config';
+const config: CCConfig = require('../../cc-config.json');
 
 
 interface ExtractViewModel {
@@ -68,19 +70,19 @@ export default class DataExtracts extends React.Component<{}, DataExtractsState>
                 <section className="main-col">
                     <h1 className="h2">Open data extracts</h1>
                     <p>
-                    Choose one of the links below to download an archive containing the open data collected on the Colouring Cities platform
+                    Choose one of the links below to download an archive containing the open data collected on the Colouring {config.cityName} platform
                     </p>
                     <p>
-                    Colouring Cities contributions are open data, licensed under the <a href="http://opendatacommons.org/licenses/odbl/">Open Data Commons Open Database License</a> (ODbL) by Colouring Cities contributors.
+                    Colouring {config.cityName} contributions are open data, licensed under the <a href="http://opendatacommons.org/licenses/odbl/">Open Data Commons Open Database License</a> (ODbL) by Colouring {config.cityName} contributors.
                     </p>
                     <p>
-                    You are free to copy, distribute, transmit and adapt our data, as long as you credit Colouring Cities and our contributors. If you alter or build upon our data, you may distribute the result only under the same licence.
+                    You are free to copy, distribute, transmit and adapt our data, as long as you credit Colouring {config.cityName} and our contributors. If you alter or build upon our data, you may distribute the result only under the same licence.
                     </p>
                     <p>
                     Place and town names used for map search are derived from the <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">GeoNames geographical database</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
                     </p>
                     <p>
-                    Choose one of the links below to download an archive containing the open data collected on the Colouring Cities platform.
+                    Choose one of the links below to download an archive containing the open data collected on the Colouring {config.cityName} platform.
                     </p>
                     <p>
                     By downloading data extracts from this site, you agree to the <Link to="/data-accuracy.html">data accuracy agreement</Link>.

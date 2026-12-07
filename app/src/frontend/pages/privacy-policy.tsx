@@ -129,7 +129,7 @@ const PrivacyPolicyPage: React.SFC<any> = () => (
             </p>
 
             <p>
-                Progress on Colouring Cities features specifically designed to address ethical issues, including these relating to security and privacy, can be tracked and commented on in the issues of the Colouring Cities code repository on GitHub, at <a href={`${config.githubURL}/issues`}>{`${config.githubURL}/issues`}</a>. If you have any immediate concerns regarding security or privacy please contact the Department of Geomatic Engineering by email at <a href={`mailto:${departmentEmail}`}>{departmentEmail}</a> or through its website at <a href={departmentWebsite}>{departmentWebsite}</a>.
+                If you have any concerns regarding security or privacy please contact the Department of Geomatic Engineering by email at <a href={`mailto:${departmentEmail}`}>{departmentEmail}</a> or through its website at <a href={departmentWebsite}>{departmentWebsite}</a>.
             </p>
 
             <div className="buttons-container">
