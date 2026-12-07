@@ -72,6 +72,11 @@
     color: #555;
     font-size: 0.75rem;
 }
+/* Town names (TownBoundaryLayer), in the towns' line colour, smallest of the boundary labels. */
+.leaflet-tooltip.town-label {
+    color: #7d3cbf;
+    font-size: 0.7rem;
+}
 @media (min-width: 990px){
     /* Only show the "Click a building ..." notice for larger screens */
     .map-notice {

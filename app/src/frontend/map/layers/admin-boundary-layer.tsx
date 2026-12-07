@@ -1,13 +1,10 @@
-import { GeoJsonObject } from 'geojson';
 import type { GeoJSON as LeafletGeoJSON, PathOptions } from 'leaflet';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import ReactDOM from 'react-dom';
+import React, { useEffect, useRef, useState } from 'react';
 import { GeoJSON, useMap, useMapEvent } from 'react-leaflet';
 
-import { apiGet } from '../../apiHelpers';
-import { LayerEnablementState } from '../../config/map-config';
+import { LayerEnablementState, townBoundaries } from '../../config/map-config';
 import { useDisplayPreferences } from '../../displayPreferences-context';
-import { getMapMessageBox } from '../map-messages';
+import { LayerDownloadFailure, useLayerDownload } from './layer-download';
 
 const BOUNDARY_ATTRIBUTION = 'Administrative boundaries from <a href=https://data.humdata.org/dataset/cod-ab-gha>Ghana administrative boundaries (OCHA/GSS)</a>';
 
@@ -17,11 +14,13 @@ const REGION_LABEL_MAX_ZOOM = 11;
 // 261 districts would be unreadable at country scale, so their labels only
 // appear once zoomed in far enough that just a handful are in view.
 const DISTRICT_LABEL_MIN_ZOOM = 12;
+// Towns are smaller still: their names appear once a few streets are in view.
+const TOWN_LABEL_MIN_ZOOM = 14;
 
 interface AdminBoundaryLayerProps {
     enabled: LayerEnablementState;
     /** How the failure message names the layer. */
-    layerName: 'region' | 'district';
+    layerName: 'region' | 'district' | 'town';
     /** Path (under public/) of the GeoJSON file to draw. */
     geometryUrl: string;
     /** Feature property holding the name shown as a label. */
@@ -29,19 +28,15 @@ interface AdminBoundaryLayerProps {
     labelClassName: string;
     showLabelsAtZoom: (zoom: number) => boolean;
     style: PathOptions;
+    /** The data's credit in the map's corner; the Ghana boundaries' (OCHA/GSS) unless given. */
+    attribution?: string;
 }
 
 /**
  * A toggleable administrative boundary layer with zoom-dependent labels.
  *
- * The GeoJSON is fetched the first time the layer is enabled and then kept in
- * state, so the multi-megabyte files are never downloaded for visitors who
- * never turn the layer on. A response that arrives while the layer is switched
- * off is kept too, so switching it back on draws it without a second download.
- *
- * If the download fails, or the answer is not boundary data, the layer says so
- * in a message over the map with a "Try again" button, for as long as it is
- * switched on. Switching it off and on again also tries again.
+ * Its file is downloaded the first time the layer is switched on and kept, and a failed download is reported over
+ * the map with "Try again" (layer-download.tsx, shared with the flood zones layer).
  */
 function AdminBoundaryLayer({
     enabled,
@@ -51,78 +46,15 @@ function AdminBoundaryLayer({
     labelClassName,
     showLabelsAtZoom,
     style,
+    attribution = BOUNDARY_ATTRIBUTION,
 }: AdminBoundaryLayerProps) {
-    const [boundaryGeojson, setBoundaryGeojson] = useState<GeoJsonObject>(null);
-    const [failed, setFailed] = useState(false);
-    // true while a download is on its way; "Try again" says so instead of starting another
-    const [downloading, setDownloading] = useState(false);
-    const requestedRef = useRef(false);
-    const mountedRef = useRef(true);
-    // whether the layer is switched on now, read when a download fails
-    const enabledRef = useRef(enabled);
+    const download = useLayerDownload(enabled, geometryUrl, 'boundary layer');
+    const boundaryGeojson = download.data;
     const layerRef = useRef<LeafletGeoJSON>(null);
 
     const map = useMap();
     const [showLabels, setShowLabels] = useState(showLabelsAtZoom(map.getZoom()));
     useMapEvent('zoomend', () => setShowLabels(showLabelsAtZoom(map.getZoom())));
-
-    // Only removal of the component makes a late response unwanted; switching
-    // the layer off does not.
-    useEffect(() => {
-        mountedRef.current = true;
-        return () => { mountedRef.current = false; };
-    }, []);
-
-    // Starts the download unless one is on its way or the file is already
-    // here. Used when the layer is switched on and by the "Try again" button.
-    const download = useCallback(() => {
-        if (requestedRef.current) {
-            return;
-        }
-        requestedRef.current = true;
-        // The message, if shown, stays until the outcome is known: the button
-        // keeps the keyboard focus, and a second failure needs no new message.
-        setDownloading(true);
-
-        apiGet(geometryUrl)
-            .then(data => {
-                // apiGet does not look at the HTTP status, so an error written
-                // as JSON arrives here as well. Only boundary data is kept.
-                if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
-                    throw new Error('The answer is not a GeoJSON feature collection');
-                }
-                if (mountedRef.current) {
-                    setBoundaryGeojson(data as GeoJsonObject);
-                    setFailed(false);
-                    setDownloading(false);
-                }
-            })
-            .catch(err => {
-                // Allow another try rather than staying blank for good.
-                requestedRef.current = false;
-                console.error(`Failed to load boundary layer ${geometryUrl}`, err);
-                if (mountedRef.current) {
-                    setDownloading(false);
-                    // A failure while the layer is switched off is not shown:
-                    // switching it on tries again anyway.
-                    if (enabledRef.current === 'enabled') {
-                        setFailed(true);
-                    }
-                }
-            });
-    }, [geometryUrl]);
-
-    useEffect(() => {
-        enabledRef.current = enabled;
-        if (enabled === 'enabled') {
-            download();
-        } else {
-            // A failure belongs to the switch-on it happened in. Forgetting it
-            // when the layer is switched off means the old message is not put
-            // back on the map, and announced again, at the next switch-on.
-            setFailed(false);
-        }
-    }, [enabled, download]);
 
     // Permanent tooltips auto-open whenever their layer is added to the map,
     // so re-sync them with the zoom rule after every render that could
@@ -141,21 +73,8 @@ function AdminBoundaryLayer({
         return null;
     }
 
-    if (failed) {
-        return ReactDOM.createPortal(
-            <div className="map-message alert alert-warning" role="alert">
-                Could not load the {layerName} boundaries. Check your connection.
-                <button
-                    className="btn btn-sm btn-outline-dark"
-                    type="button"
-                    aria-disabled={downloading}
-                    onClick={download}
-                >
-                    {downloading ? 'Trying again…' : 'Try again'}
-                </button>
-            </div>,
-            getMapMessageBox(map)
-        );
+    if (download.failed) {
+        return <LayerDownloadFailure text={`Could not load the ${layerName} boundaries. Check your connection.`} download={download} />;
     }
 
     if (boundaryGeojson === null) {
@@ -165,13 +84,19 @@ function AdminBoundaryLayer({
     return (
         <GeoJSON
             ref={layerRef}
-            attribution={BOUNDARY_ATTRIBUTION}
+            attribution={attribution}
             data={boundaryGeojson}
             style={style}
+            // boundaries are areas: a point or a line in the file would be drawn as a marker above everything
+            filter={feature => feature?.geometry?.type === 'Polygon' || feature?.geometry?.type === 'MultiPolygon'}
             onEachFeature={(feature, layer) => {
                 const name = feature?.properties?.[nameProperty];
-                if (name) {
-                    layer.bindTooltip(name, {
+                if (name != undefined && name !== '') {
+                    // As plain text in an element: Leaflet writes a string label in as HTML, and would treat a
+                    // number (a town code, say) as an element and fail.
+                    const label = document.createElement('span');
+                    label.textContent = String(name);
+                    layer.bindTooltip(label, {
                         permanent: true,
                         direction: 'center',
                         className: `boundary-label ${labelClassName}`,
@@ -192,7 +117,9 @@ export function RegionBoundaryLayer(): JSX.Element {
             nameProperty="ADM1_EN"
             labelClassName="region-label"
             showLabelsAtZoom={zoom => zoom <= REGION_LABEL_MAX_ZOOM}
-            style={{color: '#e05a00', fill: false, weight: 2, opacity: 1}}
+            // heavier than the districts' line, so it still reads as a region boundary where a district boundary
+            // is drawn over it (ADR-0039)
+            style={{color: '#e05a00', fill: false, weight: 4, opacity: 1}}
         />
     );
 }
@@ -207,7 +134,31 @@ export function DistrictBoundaryLayer(): JSX.Element {
             nameProperty="labels"
             labelClassName="district-label"
             showLabelsAtZoom={zoom => zoom >= DISTRICT_LABEL_MIN_ZOOM}
-            style={{color: '#888', fill: false, weight: 1, opacity: 1}}
+            // lighter than the regions' line, heavier than the towns' (ADR-0039)
+            style={{color: '#888', fill: false, weight: 2, opacity: 1}}
+        />
+    );
+}
+
+/**
+ * The towns' outlines, when the city has a town file (`townBoundaries` in cc-config.json, ADR-0040); nothing
+ * otherwise. The lightest boundary line, in a colour of its own (ADR-0039).
+ */
+export function TownBoundaryLayer(): JSX.Element {
+    const { town } = useDisplayPreferences();
+    if (townBoundaries == undefined) {
+        return null;
+    }
+    return (
+        <AdminBoundaryLayer
+            enabled={town}
+            layerName="town"
+            geometryUrl={townBoundaries.url}
+            nameProperty={townBoundaries.nameProperty}
+            labelClassName="town-label"
+            showLabelsAtZoom={zoom => zoom >= TOWN_LABEL_MIN_ZOOM}
+            style={{color: '#a55eea', fill: false, weight: 1, opacity: 1}}
+            attribution={townBoundaries.attribution}
         />
     );
 }
