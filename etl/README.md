@@ -1,178 +1,116 @@
 # Extract, transform and load
 
-The scripts in this directory are used to extract, transform and load (ETL) the core datasets for Colouring London. This README acts as a guide for setting up the Colouring London database with these datasets and updating it.
+ETL (extract, transform and load) scripts fetch data from outside sources, reshape it, and load it into the
+Colouring Ghana database. This folder holds the scripts that build Colouring Ghana's map search. It also holds
+scripts inherited from [colouring-core](https://github.com/colouring-cities/colouring-core), written for
+Colouring London's data; Colouring Ghana does not use those (see the last section).
 
 # Contents
 
-- :arrow_down: [Downloading Ordnance Survey data](#arrow_down-downloading-ordnance-survey-data)
-- :penguin: [Making data available to Ubuntu](#penguin-making-data-available-to-ubuntu)
-- :new_moon: [Creating a Colouring London database from scratch](#new_moon-creating-a-colouring-london-database-from-scratch)
-- :full_moon: [Updating the Colouring London database with new OS data](#full_moon-updating-the-colouring-london-database-with-new-os-data)
+- [Before you start](#before-you-start)
+- [Building outlines](#building-outlines)
+- [Map search](#map-search)
+- [The database package](#the-database-package)
+- [Scripts Colouring Ghana does not use](#scripts-colouring-ghana-does-not-use)
 
-# :arrow_down: Downloading Ordnance Survey data
+# Before you start
 
-The building geometries are sourced from Ordnance Survey (OS) MasterMap (Topography Layer).
+You need:
 
-1. Sign up for the Ordnance Survey [Data Exploration License](https://www.ordnancesurvey.co.uk/business-government/licensing-agreements/data-exploration-sign-up). You should receive an e-mail with a link to log in to the platform (this could take  up to a week).
-2. Navigate to https://orders.ordnancesurvey.co.uk/orders and click the button for: ✏️ Order. From here you should be able to click another button to add a product.
-3. Drop a rectangle or Polygon over London and make the following selections, clicking the "Add to basket" button for each:
+- `psql`, the PostgreSQL command-line client;
+- a database with the migrations applied (see [`migrations/README.md`](../migrations/README.md));
+- a database account that can write. A read-only account will fail.
 
-![](screenshot/MasterMap.png)
-<p></p>
-
-4. You should be then able to check out your basket and download the files. Note: there may be multiple `.zip` files to download for MasterMap due to the size of the dataset.
-6. Unzip the MasterMap `.zip` files and move all the `.gz` files from each to a single folder in a convenient location. We will use this folder in later steps.
-
-# :penguin: Making data available to Ubuntu
-
-Before creating or updating a Colouring London database, you'll need to make sure the downloaded OS files are available to the Ubuntu machine where the database is hosted.
-
-If you are using Virtualbox, you could host share folder(s) containing the OS files with the VM (e.g. [see these instructions for Mac](https://medium.com/macoclock/share-folder-between-macos-and-ubuntu-4ce84fb5c1ad)).
-
-For a production server hosted on a cloud computing platform (e.g. Azure), you could [use SCP](https://uoa-eresearch.github.io/vmhandbook/doc/copy-file-linux.html).
-
-# :new_moon: Creating a Colouring London database from scratch
-
-You should already have set up PostgreSQL and created a database in an Ubuntu environment. If not, follow one of the linked guides: [setup dev environment](../docs/setup-dev-environment.md) or [setup prod environment](../docs/setup-production-environment.md). Open a terminal in Ubuntu and create the environment variables to use `psql` if you haven't already:
+The scripts connect with PostgreSQL's standard environment variables. Set them for your database:
 
 ```bash
-export PGPASSWORD=<pgpassword>
-export PGUSER=<username>
-export PGHOST=localhost
-export PGDATABASE=<colouringlondondb>
+export PGHOST=<host>
+export PGPORT=<port>
+export PGDATABASE=<database>
+export PGUSER=<account>
+export PGPASSWORD=<password>
 ```
 
-Create the core database tables:
+# Building outlines
+
+The platform managers bring the building outlines (footprints), from whichever source they choose, and credit
+that source as its licence requires. There is no required source. Today's outlines come from
+[OpenStreetMap](https://www.openstreetmap.org) (OSM), under the Open Database Licence (ODbL), credited as
+"© OpenStreetMap contributors".
+
+Outlines are loaded in two steps, on a database whose `geometries` and `buildings` tables are still empty.
+You also need [GNU Parallel](https://www.gnu.org/software/parallel/) (`parallel`).
+
+**1. Prepare the outlines.** Put them in one or more CSV files whose names end in `.3857.csv`, all in one
+folder. Each file has a header row and two columns, in this order:
+
+- the outline as text, in the Web Mercator projection (EPSG:3857), starting `SRID=3857;`, for example
+  `"SRID=3857;POLYGON((-178000 745000, ...))"`;
+- the outline's identifier in its source (for OSM, the element's ID), at most 30 characters.
+
+To try the platform with a small area of OSM outlines instead, `get_test_polygons.py` downloads the buildings
+within about 600 metres of a point and writes `test_buildings.3857.csv` in this folder. Its point is set to
+London; edit `point` (latitude, longitude) to your area first. It needs the Python packages in
+`requirements.txt`:
 
 ```bash
-cd ~/colouring-london
-psql < migrations/001.core.up.sql
+pip install -r requirements.txt
+python get_test_polygons.py
 ```
 
-There is some performance benefit to creating indexes after bulk loading data.
-Otherwise, it's fine to run all the migrations at this point and skip the index
-creation steps below.
-
-You should already have installed GNU parallel, which is used to speed up loading bulk data.
-
-Move into the `etl` directory and set execute permission on all scripts.
+**2. Load the outlines and create a building for each.** Run both from this folder:
 
 ```bash
-cd ~/colouring-london/etl
-chmod +x *.sh
-```
-
-Extract the MasterMap data (this step could take a while).
-
-```bash
-sudo ./extract_mastermap.sh /path/to/mastermap_dir
-```
-
-Filter MasterMap 'building' polygons.
-
-```bash
-sudo ./filter_transform_mastermap_for_loading.sh /path/to/mastermap_dir
-```
-
-Load all geometries. Note: you should ensure that `mastermap_dir` has permissions that will allow the linux `find` command to work without using sudo.
-
-```bash
-./load_geometries.sh /path/to/mastermap_dir
-```
-
-Index geometries.
-
-```bash
-psql < ../migrations/002.index-geometries.up.sql
-```
-
-Drop geometries outside London boundary.
-
-```bash
-cd ~/colouring-london/app/public/geometries
-ogr2ogr -t_srs EPSG:3857 -f "ESRI Shapefile" boundary.shp boundary-detailed.geojson
-cd ~/colouring-london/etl/
-./drop_outside_limit.sh ~/colouring-london/app/public/geometries/boundary.shp
-```
-
-Create a building record per outline.
-
-```bash
+./load_geometries.sh <folder with the .3857.csv files>
 ./create_building_records.sh
 ```
 
-Run the remaining migrations in `../migrations` to create the rest of the database structure.
+`load_geometries.sh` copies every outline into the `geometries` table and drops repeats of the same
+identifier. `create_building_records.sh` creates one record in the `buildings` table for every outline; run it
+once only, as a second run creates every building twice.
+
+# Map search
+
+The map's search box finds towns, villages, building names, GhanaPost GPS addresses and streets. Its index is
+the `search_locations` table, built in two steps.
+
+**1. Load the place names.** This downloads every populated place in Ghana from
+[GeoNames](https://www.geonames.org), a free gazetteer (a directory of place names with their locations), under
+the CC BY 4.0 licence. It loads them into `reference_tables.places`. It needs migration 062, and `curl` and
+`unzip`.
 
 ```bash
-ls ~/colouring-london/migrations/*.up.sql 2>/dev/null | while read -r migration; do psql < $migration; done;
+./load_geonames_places.sh
 ```
 
-# :full_moon: Updating the Colouring London database with new OS data
+The downloaded files are kept in `geonames_gh/`; delete them to download fresh copies.
 
-In the Ubuntu environment where the database exists, set up the environment variables to make the following steps simpler.
-```bash
-export PGPASSWORD=<pgpassword>
-export PGUSER=<username>
-export PGHOST=localhost
-export PGDATABASE=<colouringlondondb>
-```
-
-First make sure to run `git pull` to catch any code changes and run any new database migrations from `../migrations` added since the last time the db was updated.
-
-Move into the `etl` directory and set execute permission on all scripts.
+**2. Rebuild the search index.** This fills `search_locations` from those places and from the names, GPS
+addresses and streets contributors have given buildings. It needs migrations 062 to 064.
 
 ```bash
-cd ~/colouring-london/etl
-chmod +x *.sh
+./load_search_locations.sh
 ```
 
-Extract the new MasterMap data (this step could take a while).
+The rebuild runs in one transaction, so if it fails, the previous index stays in place. Building names and GPS
+addresses are also updated in the index each time a contributor saves them; run the rebuild after bulk imports,
+or after loading new place names.
 
-```bash
-sudo ./extract_mastermap.sh /path/to/mastermap_dir
-```
+# The database package
 
-Filter MasterMap 'building' polygons.
+A ready-made copy of the Colouring Ghana database, and the notes on how it is rebuilt, are kept by the platform
+managers. Ask them for it.
 
-```bash
-sudo ./filter_transform_mastermap_for_loading.sh /path/to/mastermap_dir
-```
+# Scripts Colouring Ghana does not use
 
-Load all new geometries. This step will only load geometries that are not already present (based on the `TOID`). Note: you should ensure that `mastermap_dir` has permissions that will allow the linux `find` command to work without using sudo.
+These came from colouring-core and were written for Colouring London's data: the Ordnance Survey's MasterMap
+(Britain's national map of building outlines), London's postcodes, its planning applications and its boundary.
+They are kept so that updates from colouring-core merge cleanly. Do not run them on the Colouring Ghana
+database.
 
-```bash
-./load_new_geometries.sh /path/to/mastermap_dir
-```
-
-Drop new geometries outside London boundary.
-
-```bash
-cd ~/colouring-london/app/public/geometries
-ogr2ogr -t_srs EPSG:3857 -f "ESRI Shapefile" boundary.shp boundary-detailed.geojson
-cd ~/colouring-london/etl/
-./drop_outside_limit_new_geometries.sh ~/colouring-london/app/public/geometries/boundary.shp
-```
-
-Add new geometries to existing geometries table.
-
-```bash
-./add_new_geometries.sh 
-```
-
-Create building record to match each new geometry that doesn't already have a linked building.
-
-```bash
-./create_new_building_records.sh 
-```
-
-Mark buildings with geometries not present in the update as demolished.
-
-```bash
-./mark_demolitions.sh
-```
-
-#### On a production server
-
-**TODO:** Update this after PR [#794](https://github.com/colouring-cities/colouring-core/pull/794)
-
-Run the Colouring London [deployment scripts](https://github.com/colouring-cities/colouring-core-config#deployment).
+- `extract_mastermap.sh`, `filter_mastermap.py`, `filter_transform_mastermap_for_loading.sh`
+- `load_new_geometries.sh`, `add_new_geometries.sh`
+- `drop_outside_limit.sh`, `drop_outside_limit_new_geometries.sh`
+- `create_new_building_records.sh`, `mark_demolitions.sh`
+- `load_postcodes.sh`, `run_all.sh`, `run_clean.sh`
+- `join_building_data/`, `planning_data/`
