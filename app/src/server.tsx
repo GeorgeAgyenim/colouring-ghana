@@ -7,11 +7,12 @@
 import pgConnect from 'connect-pg-simple';
 import express from 'express';
 import session from 'express-session';
+import fs from 'fs';
 import http from 'http';
 
 import apiServer from './api/api';
 import { logErrorSafely } from './api/logError';
-import { extractDownloadsPath } from './api/services/dataExtract';
+import { extractDownloadsPath, extractsDirectory } from './api/services/dataExtract';
 import db from './db';
 import frontendRoute from './frontendRoute';
 import tileserver from './tiles/tileserver';
@@ -31,9 +32,11 @@ server.use(express.static(publicDir));
 
 // serve open data extracts, written here by maintenance/extract_data/extract_data.py
 // and listed by /api/extracts under extractDownloadsPath
-const extractsDir = process.env.EXTRACTS_DIRECTORY;
-if (extractsDir) {
-    server.use(extractDownloadsPath, express.static(extractsDir, { index: false }));
+if (extractsDirectory) {
+    server.use(extractDownloadsPath, express.static(extractsDirectory, { index: false }));
+    if (!fs.existsSync(extractsDirectory) || !fs.statSync(extractsDirectory).isDirectory()) {
+        console.warn('EXTRACTS_DIRECTORY is not a folder: no data extracts will be listed or served');
+    }
 } else {
     console.warn('EXTRACTS_DIRECTORY is not set: data extract downloads will not be served');
 }
