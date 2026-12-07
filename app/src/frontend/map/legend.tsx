@@ -16,7 +16,8 @@ interface LegendProps {
 export const Legend : FC<LegendProps> = ({
     mapColourScaleDefinitions,
     mapColourScale,
-    onMapColourScale
+    onMapColourScale,
+    children
 }) => {
     const [collapseList, setCollapseList] = useState(false);
 
@@ -109,6 +110,11 @@ export const Legend : FC<LegendProps> = ({
                             })
                         }
                     </ul>
+            }
+            {
+                // more keys from the map, such as the flood zones layer's while it is on, shown even while the
+                // list above is collapsed
+                children
             }
         </div>
     );

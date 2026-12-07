@@ -1,6 +1,6 @@
 /**
  * The map's layer options on a phone: one small button opens a list with the light/dark map switch and the
- * Regions, Districts and Editable Buildings switches, each saying whether it is on, and closes it again.
+ * Regions, Districts, Flood zones and Editable Buildings switches, each saying whether it is on, and closes it again.
  * From 990px wide the layout is as before: the theme switch stays outside the list.
  * Ticket: docs/tickets/location-search/issues/19-layer-buttons-on-phones.md
  *
@@ -135,7 +135,7 @@ describe('<ColouringMap /> layer options', () => {
         expect(optionsButton().closest(`.${WIDE_ONLY}, .${NARROW_ONLY}`)).toBeNull();
     });
 
-    test('pressing it opens a list with the theme, Regions, Districts and Editable Buildings switches', async () => {
+    test('pressing it opens a list with the theme, Regions, Districts, Flood zones and Editable Buildings switches', async () => {
         await press(optionsButton());
 
         expect(optionsButton().getAttribute('aria-expanded')).toBe('true');
@@ -145,6 +145,7 @@ describe('<ColouringMap /> layer options', () => {
             'Switch to light mode',
             'Regions off',
             'Districts off',
+            'Flood zones off',
             'Editable Buildings [on]',
         ]);
         // On a wide screen the theme switch stays outside the list, as before, so the one in the list is for phones.

@@ -14,6 +14,9 @@ interface DisplayPreferencesContextState {
     district: LayerEnablementState;
     districtSwitch: FormSwitch;
 
+    flood: LayerEnablementState;
+    floodSwitch: FormSwitch;
+
     historicData: LayerEnablementState;
     historicDataSwitch: FormSwitch;
     historicDataSwitchOnClick: React.MouseEventHandler<HTMLButtonElement>;
@@ -49,6 +52,9 @@ export const DisplayPreferencesContext = createContext<DisplayPreferencesContext
     district: undefined,
     districtSwitch: stub,
 
+    flood: undefined,
+    floodSwitch: stub,
+
     historicData: undefined,
     historicDataSwitch: stub,
     historicDataSwitchOnClick: undefined,
@@ -77,6 +83,7 @@ function flip(state: LayerEnablementState): LayerEnablementState {
 export const DisplayPreferencesProvider: React.FC = ({children}) => {
     const [region, setRegion] = useState<LayerEnablementState>('disabled');
     const [district, setDistrict] = useState<LayerEnablementState>('disabled');
+    const [flood, setFlood] = useState<LayerEnablementState>('disabled');
     const [historicData, setHistoricData] = useState<LayerEnablementState>('disabled');
     const [historicMap, setHistoricMap] = useState<LayerEnablementState>('disabled');
     const [editableBuildings, setEditableBuildings] = useState<LayerEnablementState>('enabled');
@@ -111,6 +118,15 @@ export const DisplayPreferencesProvider: React.FC = ({children}) => {
             setDistrict(flip(district));
         },
         [district],
+    );
+
+    // The flood zones map layer (map/layers/flood-boundary-layer.tsx), off at first like the boundaries.
+    const floodSwitch = useCallback(
+        (e) => {
+            e.preventDefault();
+            setFlood(flip(flood));
+        },
+        [flood],
     );
 
     // Historic data and historic map are mutually exclusive overlays.
@@ -176,6 +192,9 @@ export const DisplayPreferencesProvider: React.FC = ({children}) => {
 
             district,
             districtSwitch,
+
+            flood,
+            floodSwitch,
 
             historicData,
             historicDataSwitch,

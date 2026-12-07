@@ -1,13 +1,10 @@
-import { GeoJsonObject } from 'geojson';
 import type { GeoJSON as LeafletGeoJSON, PathOptions } from 'leaflet';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import ReactDOM from 'react-dom';
+import React, { useEffect, useRef, useState } from 'react';
 import { GeoJSON, useMap, useMapEvent } from 'react-leaflet';
 
-import { apiGet } from '../../apiHelpers';
 import { LayerEnablementState } from '../../config/map-config';
 import { useDisplayPreferences } from '../../displayPreferences-context';
-import { getMapMessageBox } from '../map-messages';
+import { LayerDownloadFailure, useLayerDownload } from './layer-download';
 
 const BOUNDARY_ATTRIBUTION = 'Administrative boundaries from <a href=https://data.humdata.org/dataset/cod-ab-gha>Ghana administrative boundaries (OCHA/GSS)</a>';
 
@@ -34,14 +31,8 @@ interface AdminBoundaryLayerProps {
 /**
  * A toggleable administrative boundary layer with zoom-dependent labels.
  *
- * The GeoJSON is fetched the first time the layer is enabled and then kept in
- * state, so the multi-megabyte files are never downloaded for visitors who
- * never turn the layer on. A response that arrives while the layer is switched
- * off is kept too, so switching it back on draws it without a second download.
- *
- * If the download fails, or the answer is not boundary data, the layer says so
- * in a message over the map with a "Try again" button, for as long as it is
- * switched on. Switching it off and on again also tries again.
+ * Its file is downloaded the first time the layer is switched on and kept, and a failed download is reported over
+ * the map with "Try again" (layer-download.tsx, shared with the flood zones layer).
  */
 function AdminBoundaryLayer({
     enabled,
@@ -52,77 +43,13 @@ function AdminBoundaryLayer({
     showLabelsAtZoom,
     style,
 }: AdminBoundaryLayerProps) {
-    const [boundaryGeojson, setBoundaryGeojson] = useState<GeoJsonObject>(null);
-    const [failed, setFailed] = useState(false);
-    // true while a download is on its way; "Try again" says so instead of starting another
-    const [downloading, setDownloading] = useState(false);
-    const requestedRef = useRef(false);
-    const mountedRef = useRef(true);
-    // whether the layer is switched on now, read when a download fails
-    const enabledRef = useRef(enabled);
+    const download = useLayerDownload(enabled, geometryUrl, 'boundary layer');
+    const boundaryGeojson = download.data;
     const layerRef = useRef<LeafletGeoJSON>(null);
 
     const map = useMap();
     const [showLabels, setShowLabels] = useState(showLabelsAtZoom(map.getZoom()));
     useMapEvent('zoomend', () => setShowLabels(showLabelsAtZoom(map.getZoom())));
-
-    // Only removal of the component makes a late response unwanted; switching
-    // the layer off does not.
-    useEffect(() => {
-        mountedRef.current = true;
-        return () => { mountedRef.current = false; };
-    }, []);
-
-    // Starts the download unless one is on its way or the file is already
-    // here. Used when the layer is switched on and by the "Try again" button.
-    const download = useCallback(() => {
-        if (requestedRef.current) {
-            return;
-        }
-        requestedRef.current = true;
-        // The message, if shown, stays until the outcome is known: the button
-        // keeps the keyboard focus, and a second failure needs no new message.
-        setDownloading(true);
-
-        apiGet(geometryUrl)
-            .then(data => {
-                // apiGet does not look at the HTTP status, so an error written
-                // as JSON arrives here as well. Only boundary data is kept.
-                if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
-                    throw new Error('The answer is not a GeoJSON feature collection');
-                }
-                if (mountedRef.current) {
-                    setBoundaryGeojson(data as GeoJsonObject);
-                    setFailed(false);
-                    setDownloading(false);
-                }
-            })
-            .catch(err => {
-                // Allow another try rather than staying blank for good.
-                requestedRef.current = false;
-                console.error(`Failed to load boundary layer ${geometryUrl}`, err);
-                if (mountedRef.current) {
-                    setDownloading(false);
-                    // A failure while the layer is switched off is not shown:
-                    // switching it on tries again anyway.
-                    if (enabledRef.current === 'enabled') {
-                        setFailed(true);
-                    }
-                }
-            });
-    }, [geometryUrl]);
-
-    useEffect(() => {
-        enabledRef.current = enabled;
-        if (enabled === 'enabled') {
-            download();
-        } else {
-            // A failure belongs to the switch-on it happened in. Forgetting it
-            // when the layer is switched off means the old message is not put
-            // back on the map, and announced again, at the next switch-on.
-            setFailed(false);
-        }
-    }, [enabled, download]);
 
     // Permanent tooltips auto-open whenever their layer is added to the map,
     // so re-sync them with the zoom rule after every render that could
@@ -141,21 +68,8 @@ function AdminBoundaryLayer({
         return null;
     }
 
-    if (failed) {
-        return ReactDOM.createPortal(
-            <div className="map-message alert alert-warning" role="alert">
-                Could not load the {layerName} boundaries. Check your connection.
-                <button
-                    className="btn btn-sm btn-outline-dark"
-                    type="button"
-                    aria-disabled={downloading}
-                    onClick={download}
-                >
-                    {downloading ? 'Trying again…' : 'Try again'}
-                </button>
-            </div>,
-            getMapMessageBox(map)
-        );
+    if (download.failed) {
+        return <LayerDownloadFailure text={`Could not load the ${layerName} boundaries. Check your connection.`} download={download} />;
     }
 
     if (boundaryGeojson === null) {
@@ -192,7 +106,9 @@ export function RegionBoundaryLayer(): JSX.Element {
             nameProperty="ADM1_EN"
             labelClassName="region-label"
             showLabelsAtZoom={zoom => zoom <= REGION_LABEL_MAX_ZOOM}
-            style={{color: '#e05a00', fill: false, weight: 2, opacity: 1}}
+            // heavier than the districts' line, so it still reads as a region boundary where a district boundary
+            // is drawn over it (ADR-0039)
+            style={{color: '#e05a00', fill: false, weight: 4, opacity: 1}}
         />
     );
 }

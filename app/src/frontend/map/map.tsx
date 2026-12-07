@@ -15,6 +15,7 @@ import { CityBoundaryLayer } from './layers/city-boundary-layer';
 import { HistoricDataLayer } from './layers/historic-data-layer';
 import { HistoricMapLayer } from './layers/historic-map-layer';
 import { RegionBoundaryLayer, DistrictBoundaryLayer } from './layers/admin-boundary-layer';
+import { FloodBoundaryLayer, FloodLegendKeys } from './layers/flood-boundary-layer';
 import { BuildingBaseLayer } from './layers/building-base-layer';
 import { BuildingDataLayer } from './layers/building-data-layer';
 import { BuildingNumbersLayer } from './layers/building-numbers-layer';
@@ -25,7 +26,7 @@ import SearchBox, { SearchResult } from './search-box';
 import { SearchResultsLayer } from './search-results-layer';
 import ThemeSwitcher from './theme-switcher';
 import DataLayerSwitcher, { LAYER_OPTIONS_LIST_ID } from './data-switcher';
-import { RegionSwitcher, DistrictSwitcher } from './boundary-switcher';
+import { RegionSwitcher, DistrictSwitcher, FloodSwitcher } from './boundary-switcher';
 import { HistoricDataSwitcher } from './historic-data-switcher';
 import { HistoricMapSwitcher } from './historic-map-switcher';
 import { EditableBuildingsSwitcher } from './editable-buildings-switcher';
@@ -134,22 +135,40 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                 <MapBackgroundColor theme={darkLightTheme} />
                 <MapViewport position={position} zoom={zoom} />
 
+                {/*
+                    The map's layers, bottom to top (ADR-0039): the base map; region, then district boundaries
+                    (outlines); zones such as the flood zones (see-through fills); the buildings, solid, so no
+                    zone tints their colours; then the selected building's highlight and the numbers. Each layer
+                    has its own pane, so the order holds whichever layer is switched on or downloaded first.
+                */}
                 <Pane
                     key={darkLightTheme}
                     name={'cc-base-pane'}
                     style={{zIndex: 50}}
                 >
                     <CityBaseMapLayer theme={darkLightTheme} />
+                </Pane>
+                <Pane name='cc-region-pane' style={{zIndex: 100}}>
+                    <RegionBoundaryLayer/>
+                </Pane>
+                <Pane name='cc-district-pane' style={{zIndex: 110}}>
+                    <DistrictBoundaryLayer/>
+                </Pane>
+                <Pane name='cc-zone-pane' style={{zIndex: 150}}>
+                    <FloodBoundaryLayer/>
+                </Pane>
+                <Pane name='cc-building-base-pane' style={{zIndex: 200}}>
                     <BuildingBaseLayer theme={darkLightTheme} />
                 </Pane>
-
-                {
-                    mapColourScale &&
-                        <BuildingDataLayer
-                            tileset={mapColourScale}
-                            revisionId={revisionId}
-                        />
-                }
+                <Pane name='cc-building-data-pane' style={{zIndex: 210}}>
+                    {
+                        mapColourScale &&
+                            <BuildingDataLayer
+                                tileset={mapColourScale}
+                                revisionId={revisionId}
+                            />
+                    }
+                </Pane>
 
                 <Pane
                     name='cc-overlay-pane'
@@ -158,8 +177,6 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                     <CityBoundaryLayer/>
                     <HistoricDataLayer revisionId={revisionId} />
                     <HistoricMapLayer revisionId={revisionId} />
-                    <RegionBoundaryLayer/>
-                    <DistrictBoundaryLayer/>
                     <BuildingNumbersLayer revisionId={revisionId} />
                     {
                         selectedBuildingId &&
@@ -187,7 +204,9 @@ export const ColouringMap : FC<ColouringMapProps> = ({
             {
                 mode !== 'basic' &&
                 <>
-                    <Legend mapColourScaleDefinitions={categoryMapDefinitions} mapColourScale={mapColourScale} onMapColourScale={onMapColourScale}/>
+                    <Legend mapColourScaleDefinitions={categoryMapDefinitions} mapColourScale={mapColourScale} onMapColourScale={onMapColourScale}>
+                        <FloodLegendKeys />
+                    </Legend>
                 </>
             }
             {/*
@@ -207,6 +226,7 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                                 <ThemeSwitcher onSubmit={darkLightThemeSwitch} currentTheme={darkLightTheme} className="narrow-screen-only" />
                                 <RegionSwitcher/>
                                 <DistrictSwitcher/>
+                                <FloodSwitcher/>
                                 { /* <HistoricMapSwitcher/> */ }
                                 { /* <HistoricDataSwitcher/> */ }
                                 <EditableBuildingsSwitcher />

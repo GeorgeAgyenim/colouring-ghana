@@ -141,3 +141,27 @@
     height: 12px;
     width: 12px;
 }
+
+/* The flood zones layer's keys, one per risk level (layers/flood-boundary-layer.tsx), below the category's keys
+   and shown even while the list above is collapsed. */
+.map-legend .flood-legend {
+    border-top: 1px solid #dee2e6;
+    margin-top: 0.25rem;
+    padding-top: 0.25rem;
+}
+
+/* The flood zones' keys are never squeezed into a scrolling strip: the category's list above scrolls instead.
+   They stop short of the legend's collapse button, which sits in the bottom right corner over the last line. */
+.map-legend .flood-legend {
+    flex: none;
+    overflow: visible;
+    padding-right: 1.75rem;
+}
+
+/* The flood zones' keys have outlines, so they get a gap between them to stay apart. */
+.map-legend .flood-legend li {
+    align-items: center;
+}
+.map-legend .flood-legend li + li {
+    margin-top: 0.35rem;
+}

@@ -30,3 +30,9 @@ export const DistrictSwitcher: React.FC = () => {
     const { district, districtSwitch } = useDisplayPreferences();
     return <BoundarySwitcher name="Districts" state={district} onSwitch={districtSwitch} />;
 };
+
+/** The flood zones map layer's switch (map/layers/flood-boundary-layer.tsx), on every page. */
+export const FloodSwitcher: React.FC = () => {
+    const { flood, floodSwitch } = useDisplayPreferences();
+    return <BoundarySwitcher name="Flood zones" state={flood} onSwitch={floodSwitch} />;
+};
