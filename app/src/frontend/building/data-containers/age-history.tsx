@@ -51,6 +51,10 @@ const AgeHistoryView: React.FunctionComponent<CategoryViewProps> = (props) => {
         switchToMapStyle(event, 'retrofit_year')
     }
 
+    const switchToSurvivalMapStyle = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+        switchToMapStyle(event, 'survival_status')
+    }
+
     const switchToMapStyle = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, map_style: BuildingMapTileset) => {
         event.preventDefault();
         props.onMapColourScale(map_style);
@@ -543,6 +547,13 @@ const AgeHistoryView: React.FunctionComponent<CategoryViewProps> = (props) => {
                 </DataEntryGroup>
             </DataEntryGroup>
             <DataEntryGroup name="Survival Tracking" collapsed={subcat==null || subcat!="7"}>
+                {(props.mapColourScale != "survival_status") ?
+                    <button type="button" className={`map-switcher-inline enabled-state btn btn-outline btn-outline-dark key-button`} onClick={switchToSurvivalMapStyle}>
+                        Click to show survival status.
+                    </button>
+                :
+                    <></>
+                }
                 <div className={`alert alert-dark`} role="alert" style={{ fontSize: 13, backgroundColor: "#f6f8f9" }}>
                     <i>
                         Can you help us create a map that shows how many buildings in this area have survived? 
