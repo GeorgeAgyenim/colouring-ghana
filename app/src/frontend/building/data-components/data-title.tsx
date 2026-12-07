@@ -1,5 +1,5 @@
 import Markdown from 'markdown-to-jsx';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import Tooltip from '../../components/tooltip';
 import { CopyProps } from '../data-containers/category-view-props';
@@ -31,6 +31,15 @@ interface DataTitleCopyableProps {
 }
 
 const DataTitleCopyable: React.FunctionComponent<DataTitleCopyableProps> = (props) => {
+    const copyable = Boolean(props.copy && props.copy.copying && props.slug && !props.disabled);
+    const registerCopyable = props.copy?.registerCopyable;
+    // only a field shown with a tick box is copied
+    useEffect(() => {
+        if (copyable) {
+            return registerCopyable(props.slug);
+        }
+    }, [copyable, registerCopyable, props.slug]);
+
     return (
         <div className="data-title">
             <div className="data-title-text">
@@ -41,7 +50,7 @@ const DataTitleCopyable: React.FunctionComponent<DataTitleCopyableProps> = (prop
                 </label>
             </div>
             <div className="data-title-actions icon-buttons">
-                { (props.copy && props.copy.copying && props.slug && !props.disabled)?
+                { copyable?
                         <label className="icon-button copy">
                             Copy
                             <input

@@ -18,7 +18,6 @@ import { CopyControl } from './header-buttons/copy-control';
 import { ViewEditControl } from './header-buttons/view-edit-control';
 
 import './data-container.css';
-import { dataFields } from '../config/data-fields-config'
 
 import { EditHistoryLatest } from './edit-history/edit-history-latest';
 
@@ -42,11 +41,27 @@ interface DataContainerProps {
 interface DataContainerState {
     error: string | undefined;
     copying: boolean;
-    keys_to_copy: {[key: string]: boolean};
+    /** Fields the contributor has ticked (true) or unticked (false) since the building was loaded */
+    copy_choices: {[key: string]: boolean};
+    /** Fields shown with a "Copy" tick box, each with the number of tick boxes it has on screen */
+    copyable_keys: {[key: string]: number};
     currentBuildingId: number | undefined;
     currentBuildingRevisionId: number | undefined;
     buildingEdits: BuildingEdits;
 }
+
+/** Fields left unticked when copying starts: counts and flags the site keeps itself */
+const notCopiedUnlessTicked = [
+    'current_landuse_order',
+    'current_landuse_verified',
+    'planning_list_grade',
+    'likes_total',
+    'community_type_worth_keeping_total',
+    'community_local_significance_total',
+    'community_expected_planning_application_total',
+    'typology_original_use',
+    'typology_original_use_verified'
+];
 
 export type DataContainerType = React.ComponentType<DataContainerProps>;
 
@@ -66,7 +81,8 @@ const withCopyEdit: (wc: React.ComponentType<CategoryViewProps>) => DataContaine
             this.state = {
                 error: undefined,
                 copying: false,
-                keys_to_copy: {},
+                copy_choices: {},
+                copyable_keys: {},
                 buildingEdits: {},
                 currentBuildingId: undefined,
                 currentBuildingRevisionId: undefined
@@ -81,37 +97,19 @@ const withCopyEdit: (wc: React.ComponentType<CategoryViewProps>) => DataContaine
 
             this.toggleCopying = this.toggleCopying.bind(this);
             this.toggleCopyAttribute = this.toggleCopyAttribute.bind(this);
+            this.isCopyingKey = this.isCopyingKey.bind(this);
+            this.registerCopyable = this.registerCopyable.bind(this);
         }
 
-        static getDerivedStateFromProps(props, state): DataContainerState | null {
+        static getDerivedStateFromProps(props, state): Partial<DataContainerState> | null {
             const newBuildingId = props.building == undefined ? undefined : props.building.building_id;
             const newBuildingRevisionId = props.building == undefined ? undefined : props.building.revision_id;
 
-            const categoryKeys = {};
-            const blackListedKeys = ['current_landuse_order',
-                                     'current_landuse_verified',
-                                     'planning_list_grade',
-                                     'likes_total',
-                                     'community_type_worth_keeping_total',
-                                     'community_local_significance_total',
-                                     'community_expected_planning_application_total',
-                                     'typology_original_use',
-                                     'typology_original_use_verified'
-                                    ]
-            for (let key in dataFields) {  
-                let fieldName = props.building == undefined ? undefined : props.building[key];    
-                if (dataFields[key].category == props.cat && fieldName != null && !blackListedKeys.includes(key)){
-                    categoryKeys[key] = true;
-                }
-                if (props.cat == 'team' && key == 'date_year' && fieldName != null && !blackListedKeys.includes(key)){
-                    categoryKeys[key] = true;
-                }
-            }
             if(newBuildingId !== state.currentBuildingId || newBuildingRevisionId > state.currentBuildingRevisionId) {
                 return {
                     error: undefined,
                     copying: false,
-                    keys_to_copy: categoryKeys,
+                    copy_choices: {},
                     buildingEdits: {},
                     currentBuildingId: newBuildingId,
                     currentBuildingRevisionId: newBuildingRevisionId
@@ -131,20 +129,45 @@ const withCopyEdit: (wc: React.ComponentType<CategoryViewProps>) => DataContaine
         }
 
         /**
-         * Keep track of data to copy (accumulate while in "copying" state)
+         * Tick or untick a field to copy (accumulate while in "copying" state)
          *
          * @param {string} key
          */
         toggleCopyAttribute(key: string) {
-            const keys = {...this.state.keys_to_copy};
-            if(this.state.keys_to_copy[key]){
-                delete keys[key];
-            } else {
-                keys[key] = true;
-            }
-            this.setState({
-                keys_to_copy: keys
+            this.setState(state => ({
+                copy_choices: {...state.copy_choices, [key]: !(state.copy_choices[key] ?? this.isTickedAtFirst(key))}
+            }));
+        }
+
+        /** Whether a field's "Copy" tick box is ticked: the contributor's choice, or else as it started */
+        isCopyingKey(key: string): boolean {
+            return this.state.copy_choices[key] ?? this.isTickedAtFirst(key);
+        }
+
+        /** A "Copy" tick box starts ticked when the building has a value for the field */
+        isTickedAtFirst(key: string): boolean {
+            return this.props.building?.[key] != null && !notCopiedUnlessTicked.includes(key);
+        }
+
+        /**
+         * A field's "Copy" tick box calls this when it appears, and the function returned when it goes.
+         * Only fields shown with a tick box are copied: a field the category does not show, or shows
+         * without a tick box, is never pasted onto other buildings.
+         * Ticket: docs/tickets/location-search/issues/35-copy-pastes-fields-not-on-screen.md
+         */
+        registerCopyable(key: string): () => void {
+            const changeTickBoxCount = (change: number) => this.setState(state => {
+                const keys = {...state.copyable_keys};
+                const count = (keys[key] ?? 0) + change;
+                if (count > 0) {
+                    keys[key] = count;
+                } else {
+                    delete keys[key];
+                }
+                return { copyable_keys: keys };
             });
+            changeTickBoxCount(1);
+            return () => changeTickBoxCount(-1);
         }
 
         isEdited() {
@@ -298,15 +321,18 @@ const withCopyEdit: (wc: React.ComponentType<CategoryViewProps>) => DataContaine
             const currentBuilding = this.getEditedBuilding();
 
             const values_to_copy = {};
-            for (const key of Object.keys(this.state.keys_to_copy)) {
-                values_to_copy[key] = currentBuilding[key];
+            for (const key of Object.keys(this.state.copyable_keys)) {
+                if (this.isCopyingKey(key)) {
+                    values_to_copy[key] = currentBuilding[key];
+                }
             }
             const data_string = JSON.stringify(values_to_copy);
             const copy: CopyProps = {
                 copying: this.state.copying,
                 toggleCopying: this.toggleCopying,
                 toggleCopyAttribute: this.toggleCopyAttribute,
-                copyingKey: (key: string) => this.state.keys_to_copy[key]
+                copyingKey: this.isCopyingKey,
+                registerCopyable: this.registerCopyable
             };
 
             const headerBackLink = `/${this.props.mode}/categories${this.props.building != undefined ? `/${this.props.building.building_id}` : ''}`;
