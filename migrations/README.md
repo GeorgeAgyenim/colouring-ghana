@@ -72,6 +72,25 @@ Syntax for adding to existing migration:
 
     0##.filename-extension-#.up.sql
 
+### Colouring Ghana's own migrations: date and time names
+
+The three-digit numbers above belong to colouring-core, the project Colouring Ghana is copied from. A new
+migration written for Colouring Ghana is named by the date and time it was written, in UTC, as 12 digits
+(year, month, day, hour, minute):
+
+    YYYYMMDDHHMM.name.up.sql      e.g. 202612071430.add_roof_material.up.sql
+    YYYYMMDDHHMM.name.down.sql
+
+- Migrations run in the order of their names, so these run after every colouring-core migration (until
+  colouring-core passes number 202; it is at 060) and in the order they were written.
+- Two branches can each add a migration without agreeing numbers, and a merge from colouring-core cannot
+  take a name Colouring Ghana already uses.
+- Never rename a migration once a database has run it: the deployment records migrations by file name, so it
+  would see a renamed file as new and run it again. Colouring Ghana's migrations from before this rule
+  (061 to 068) keep their numbers.
+- Write each migration so that it still works if a later colouring-core migration runs before it. A new
+  database runs every colouring-core migration first; a deployed one runs them in the order they arrive.
+
 
 ## Derived tables
 
