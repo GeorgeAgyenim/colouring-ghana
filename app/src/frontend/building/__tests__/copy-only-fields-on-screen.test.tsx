@@ -218,4 +218,17 @@ describe('copying from a building category', () => {
         click(tickBoxes().get('context_street_width'));
         expect(fieldsToPaste()).toContain('context_street_width');
     });
+
+    // found while fixing ticket 35: before, the values went into the paste address as they were, so "&" or "#"
+    // in a value cut the copied data short and the paste failed
+    test('a copied link with "&", "#", "+" or "%" in it is pasted as it was', () => {
+        const link = 'https://example.gh/plans?id=1&page=2+3%20#top';
+        showCategory('urban-infrastructure', {
+            context_street_width_source_type: 'Website (non-profit)',
+            context_street_width_source_links: [link]
+        });
+        startCopying();
+
+        expect(valuesToPaste().context_street_width_source_links).toEqual([link]);
+    });
 });
