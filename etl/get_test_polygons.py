@@ -18,8 +18,8 @@ osmnx.config(log_console=True, use_cache=True)
 # configure the image display
 size = 256
 
-# load buildings from about 1.5km² around UCL
-point = (51.524498, -0.133874)
+# load buildings from about 1.5km² around this point (latitude, longitude), in Ghana
+point = (6.67137, -1.53958)
 dist = 612
 tags = {"building": True}
 gdf = osmnx.features_from_point(point, tags, dist=dist)
