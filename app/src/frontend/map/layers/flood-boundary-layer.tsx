@@ -1,6 +1,6 @@
 /**
  * The flood zones map layer: Oforikrom's flood risk zones, drawn on every map page while the "Flood zones" switch
- * is on, like the Regions and Districts layers. Each zone is coloured by its risk level and keyed in the legend; the
+ * is on, like the Regions and Districts layers. Each zone is shaded by its risk level and keyed in the legend; the
  * source is credited in the map's corner while the layer is on. The zones take no taps: a tap reaches the map, which
  * selects the building under it, as everywhere (product owner, 7 Dec 2026: no popup).
  * Implements FR-7.1 (flood-prone zones in the layer options) and FR-7.2 (provenance); see ADR-0029 (flood zones are a
@@ -18,20 +18,22 @@
  * tints a building's colour.
  */
 import type { PathOptions } from 'leaflet';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { GeoJSON } from 'react-leaflet';
 
-import { MapTheme } from '../../config/map-config';
 import { useDisplayPreferences } from '../../displayPreferences-context';
 import { LayerDownloadFailure, useLayerDownload } from './layer-download';
 
 const FLOOD_ZONES_URL = '/geometries/flood_zones_oforikrom.geojson';
 
-/** Who made the data. The licence is to be added here when the product owner gives it. */
+/** Who made the data. It has no licence for now (product owner, 7 Dec 2026; docs/data/flood-zones-oforikrom.md). */
 const FLOOD_ZONES_SOURCE = 'Geomatic Engineering Department, KNUST';
 
-/** The credit in the map's corner while the layer is on. */
-export const FLOOD_ZONES_ATTRIBUTION = `Flood zones: ${FLOOD_ZONES_SOURCE}`;
+/**
+ * The credit in the map's corner while the layer is on, with the data's caveat beside it: shown exactly while the
+ * zones are, and the legend stays colour keys only (product owner, 7 Dec 2026; ADR-0041).
+ */
+export const FLOOD_ZONES_ATTRIBUTION = `Flood zones: ${FLOOD_ZONES_SOURCE} (not an official hazard map)`;
 
 /** The risk levels the data holds (its `DN` property), as the legend names them (product owner, 7 Dec 2026). */
 export const FLOOD_LEVELS: { dn: number, label: string }[] = [
@@ -40,30 +42,32 @@ export const FLOOD_LEVELS: { dn: number, label: string }[] = [
 ];
 
 /**
- * A level's look on each map theme: high light blue and dashed, very high strong blue and solid, so the two
- * levels differ without colour too. Outlines are at least 3:1 against the neutral buildings (WCAG 2.1, 1.4.11):
- * on the light map #0369a1 3.7:1 and #1e3a8a 6.5:1 against #cccccc; on the night map #7dd3fc 7.7:1 and #3b82f6
- * 3.5:1 against #303044.
+ * The flood zones' one colour, the same on both map themes so a level means the same on either (ADR-0041):
+ * blue-indigo, near the blue that flood maps conventionally use, and the bluest colour that is still ΔE 19 (CIE76
+ * colour difference) from every building colour in map_styles/polygon.xml; true blues are within ΔE 14 of the
+ * Location category's. Against the neutral buildings it is 3.2:1 on the light map (#cccccc) and 2.5:1 on the night
+ * map (#303044): below WCAG 2.1's 3:1 there, accepted by the product owner for one meaning on both themes.
  */
-export function floodStyle(dn: unknown, theme: MapTheme): PathOptions {
-    const light = theme === 'light';
+export const FLOOD_COLOUR = '#6263c3';
+
+/**
+ * A level's look: both with a solid edge; high a 25% tint, very high a 65% one (product owner, 7 Dec 2026). Over the
+ * night map's buildings the two tints are ΔE 20 apart (35% and 60% were 13: too close to tell apart at a glance).
+ */
+export function floodStyle(dn: unknown): PathOptions {
     if (dn === 5) {
-        const colour = light ? '#1e3a8a' : '#3b82f6';
-        return { color: colour, fillColor: colour, fillOpacity: 0.5, weight: 2, opacity: 1 };
+        return { color: FLOOD_COLOUR, fillColor: FLOOD_COLOUR, fillOpacity: 0.65, weight: 2, opacity: 1 };
     }
-    const colour = light ? '#0369a1' : '#7dd3fc';
-    return { color: colour, fillColor: colour, fillOpacity: 0.35, weight: 2, opacity: 1, dashArray: '6 4' };
+    return { color: FLOOD_COLOUR, fillColor: FLOOD_COLOUR, fillOpacity: 0.25, weight: 2, opacity: 1 };
+}
+
+function zoneStyle(feature: { properties?: { DN?: number } }): PathOptions {
+    return floodStyle(feature?.properties?.DN);
 }
 
 export function FloodBoundaryLayer(): JSX.Element {
-    const { flood, darkLightTheme } = useDisplayPreferences();
+    const { flood } = useDisplayPreferences();
     const download = useLayerDownload(flood, FLOOD_ZONES_URL, 'flood zones layer');
-
-    // A new function when the theme changes, so react-leaflet restyles the drawn zones.
-    const style = useCallback(
-        (feature: { properties?: { DN?: number } }) => floodStyle(feature?.properties?.DN, darkLightTheme),
-        [darkLightTheme]
-    );
 
     if (flood !== 'enabled') {
         return null;
@@ -78,7 +82,7 @@ export function FloodBoundaryLayer(): JSX.Element {
         <GeoJSON
             attribution={FLOOD_ZONES_ATTRIBUTION}
             data={download.data}
-            style={style}
+            style={zoneStyle}
             interactive={false}
         />
     );
@@ -86,20 +90,20 @@ export function FloodBoundaryLayer(): JSX.Element {
 
 /** The legend's keys for the flood zones while the layer is on: one per risk level, drawn as on the map. */
 export const FloodLegendKeys: React.FC = () => {
-    const { flood, darkLightTheme } = useDisplayPreferences();
+    const { flood } = useDisplayPreferences();
     if (flood !== 'enabled') {
         return null;
     }
     return (
         <ul className="data-legend flood-legend" aria-label="Flood zones">
             {FLOOD_LEVELS.map(level => {
-                const style = floodStyle(level.dn, darkLightTheme);
+                const style = floodStyle(level.dn);
                 return (
                     <li key={level.dn}>
                         <div className="key" style={{
-                            // the fill as see-through as on the map, the edge solid or dashed as on the map
+                            // the fill as see-through as on the map, the edge solid as on the map
                             background: `${style.fillColor}${Math.round(style.fillOpacity * 255).toString(16).padStart(2, '0')}`,
-                            border: `2px ${style.dashArray ? 'dashed' : 'solid'} ${style.color}`
+                            border: `2px solid ${style.color}`
                         }} />
                         {level.label}
                     </li>
