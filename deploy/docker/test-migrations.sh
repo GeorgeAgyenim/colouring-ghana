@@ -6,7 +6,8 @@
 #      every other migration file runs, and the app serves a building
 #   2. restart: nothing runs again
 #   3. new migrations arrive (one out of number order, one with its own BEGIN/COMMIT): each runs once,
-#      as the app's login, after a backup
+#      as the app's login, after a backup; a colouring-core migration and a Colouring Ghana one named by
+#      date and time (migrations/README.md) arrive together: colouring-core's runs first
 #   4. a broken migration: the app does not start and the database is left as it was; once it is
 #      removed, the next start works
 #   5. an applied migration file is edited: reported, not run again
@@ -141,6 +142,15 @@ echo "ALTER TABLE buildings ADD COLUMN migrate_test_out_of_order integer;" > "$w
 start "${mount_migrations[@]}" || fail "the app did not start"
 check "a migration numbered below applied ones still runs" "1" "$(column_exists migrate_test_out_of_order)"
 check "only that one ran" "1" "$(logs | grep -c 'Colouring Ghana: applying')"
+stop
+# The next colouring-core migration (three digits) and a Colouring Ghana one named by date and time, which
+# depends on it, arrive together. Name order runs colouring-core's first, so the date-named one succeeds.
+echo "ALTER TABLE buildings ADD COLUMN migrate_test_upstream_next integer;" > "$work/migrations/069.test-upstream-next.up.sql"
+echo "ALTER TABLE buildings RENAME COLUMN migrate_test_upstream_next TO migrate_test_ghana_dated;" \
+    > "$work/migrations/202612071430.test-ghana-dated.up.sql"
+start "${mount_migrations[@]}" || fail "the app did not start"
+check "a date-named migration runs after a colouring-core one that arrives with it" "1" "$(column_exists migrate_test_ghana_dated)"
+check "both ran" "2" "$(logs | grep -c 'Colouring Ghana: applying')"
 stop
 
 echo "4. A broken migration"
