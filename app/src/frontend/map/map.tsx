@@ -11,7 +11,6 @@ import { initialMapViewport, mapBackgroundColor, MapTheme, LayerEnablementState,
 import { Building } from '../models/building';
 
 import { CityBaseMapLayer } from './layers/city-base-map-layer';
-import { CityBoundaryLayer } from './layers/city-boundary-layer';
 import { HistoricDataLayer } from './layers/historic-data-layer';
 import { HistoricMapLayer } from './layers/historic-map-layer';
 import { RegionBoundaryLayer, DistrictBoundaryLayer, TownBoundaryLayer } from './layers/admin-boundary-layer';
@@ -177,7 +176,6 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                     name='cc-overlay-pane'
                     style={{zIndex: 300}}
                 >
-                    <CityBoundaryLayer/>
                     <HistoricDataLayer revisionId={revisionId} />
                     <HistoricMapLayer revisionId={revisionId} />
                     <BuildingNumbersLayer revisionId={revisionId} />
