@@ -12,7 +12,6 @@ import { DataEntryGroup } from '../data-components/data-entry-group';
 import { MultiDataEntry } from '../data-components/multi-data-entry/multi-data-entry';
 import { LogicalDataEntry } from '../data-components/logical-data-entry/logical-data-entry';
 import NumericDataEntry from '../data-components/numeric-data-entry';
-import { useDisplayPreferences } from '../../displayPreferences-context';
 import { DynamicsBuildingPane, DynamicsDataEntry } from './dynamics/dynamics-data-entry';
 import { FieldRow } from '../data-components/field-row';
 import { BuildingMapTileset } from '../../config/tileserver-config';
@@ -27,62 +26,33 @@ const AgeHistoryView: React.FunctionComponent<CategoryViewProps> = (props) => {
     const thisYear = (new Date()).getFullYear();
     const currentBuildingConstructionYear = building.date_year || undefined;
 
-    const { historicData, historicDataSwitchOnClick, darkLightTheme } = useDisplayPreferences();
-    const { historicMap, historicMapSwitchOnClick } = useDisplayPreferences();
-
-    const switchToSurvivalMapStyle = (e) => {
-        e.preventDefault();
-        props.onMapColourScale('survival_status');
-        historicMapSwitchOnClick(e);
-        
-        if (historicData === 'enabled') {
-           historicDataSwitchOnClick(e);
-        }
-    }
-
-    const switchToSurvivalDataStyle = (e) => {
-        e.preventDefault();
-        props.onMapColourScale('survival_status');
-        historicDataSwitchOnClick(e);
-
-        if (historicMap === 'enabled') {
-            historicMapSwitchOnClick(e);
-        }
-    }
-
     const switchToHistoricalPeriodMapStyle = (e) => {
         e.preventDefault();
         props.onMapColourScale('typology_style_period')
     }
 
     const switchToAgeMapStyle = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-        switchToMapStyleHideHistoricMaps(event, 'date_year')
+        switchToMapStyle(event, 'date_year')
     }
 
     const switchToAgeInferredMapStyle = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-        switchToMapStyleHideHistoricMaps(event, 'age_inferred')
+        switchToMapStyle(event, 'age_inferred')
     }
 
     const switchToAgeCladdingMapStyle = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-        switchToMapStyleHideHistoricMaps(event, 'cladding_year')
+        switchToMapStyle(event, 'cladding_year')
     }
 
     const switchToAgeExtensionMapStyle = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-        switchToMapStyleHideHistoricMaps(event, 'extension_year')
+        switchToMapStyle(event, 'extension_year')
     }
 
     const switchToAgeRetrofitMapStyle = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-        switchToMapStyleHideHistoricMaps(event, 'retrofit_year')
+        switchToMapStyle(event, 'retrofit_year')
     }
 
-    const switchToMapStyleHideHistoricMaps = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, map_style: BuildingMapTileset) => {
+    const switchToMapStyle = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, map_style: BuildingMapTileset) => {
         event.preventDefault();
-        if (historicData === 'enabled') {
-            historicDataSwitchOnClick(event);
-        }
-        if (historicMap === 'enabled') {
-            historicMapSwitchOnClick(event);
-        }
         props.onMapColourScale(map_style);
     }
 
@@ -575,28 +545,10 @@ const AgeHistoryView: React.FunctionComponent<CategoryViewProps> = (props) => {
             <DataEntryGroup name="Survival Tracking" collapsed={subcat==null || subcat!="7"}>
                 <div className={`alert alert-dark`} role="alert" style={{ fontSize: 13, backgroundColor: "#f6f8f9" }}>
                     <i>
-                        Can you help us create a map that shows how many buildings in this area have survived since the 1890s? 
+                        Can you help us create a map that shows how many buildings in this area have survived? 
                         Choose a colour to indicate whether the building has survived.
                     </i>
                 </div>
-                {(historicMap === "enabled") ? 
-                    <button type="button" className={`map-switcher-inline enabled-state btn btn-outline btn-outline-dark ${darkLightTheme}`} onClick={switchToAgeMapStyle}>
-                        Click to hide the 1890s OS historical map.
-                    </button>
-                :
-                    <button type="button" className={`map-switcher-inline disabled-state btn btn-outline btn-outline-dark ${darkLightTheme}`} onClick={switchToSurvivalMapStyle}>
-                        Click to show the 1890s OS historical map.
-                    </button>
-                }
-                {(historicData === "enabled") ? 
-                    <button type="button" className={`map-switcher-inline enabled-state btn btn-outline btn-outline-dark ${darkLightTheme}`} onClick={switchToAgeMapStyle}>
-                        Click to hide the 1890s OS historical map with modern footprints.
-                    </button>
-                :
-                    <button type="button" className={`map-switcher-inline disabled-state btn btn-outline btn-outline-dark ${darkLightTheme}`} onClick={switchToSurvivalDataStyle}>
-                        Click to show the 1890s OS historical map with modern footprints.
-                    </button>
-                }
                 <SelectDataEntry
                     title={dataFields.survival_status.title}
                     slug="survival_status"

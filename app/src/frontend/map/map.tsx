@@ -11,8 +11,6 @@ import { initialMapViewport, mapBackgroundColor, MapTheme, LayerEnablementState,
 import { Building } from '../models/building';
 
 import { CityBaseMapLayer } from './layers/city-base-map-layer';
-import { HistoricDataLayer } from './layers/historic-data-layer';
-import { HistoricMapLayer } from './layers/historic-map-layer';
 import { RegionBoundaryLayer, DistrictBoundaryLayer, TownBoundaryLayer } from './layers/admin-boundary-layer';
 import { FloodBoundaryLayer, FloodLegendKeys } from './layers/flood-boundary-layer';
 import { BuildingBaseLayer } from './layers/building-base-layer';
@@ -26,8 +24,6 @@ import { SearchResultsLayer } from './search-results-layer';
 import ThemeSwitcher from './theme-switcher';
 import DataLayerSwitcher, { LAYER_OPTIONS_LIST_ID } from './data-switcher';
 import { RegionSwitcher, DistrictSwitcher, TownSwitcher, FloodSwitcher } from './boundary-switcher';
-import { HistoricDataSwitcher } from './historic-data-switcher';
-import { HistoricMapSwitcher } from './historic-map-switcher';
 import { EditableBuildingsSwitcher } from './editable-buildings-switcher';
 import { BuildingMapTileset } from '../config/tileserver-config';
 import { useDisplayPreferences } from '../displayPreferences-context';
@@ -176,8 +172,6 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                     name='cc-overlay-pane'
                     style={{zIndex: 300}}
                 >
-                    <HistoricDataLayer revisionId={revisionId} />
-                    <HistoricMapLayer revisionId={revisionId} />
                     <BuildingNumbersLayer revisionId={revisionId} />
                     {
                         selectedBuildingId &&
@@ -229,8 +223,6 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                                 <DistrictSwitcher/>
                                 { townBoundaries && <TownSwitcher/> }
                                 <FloodSwitcher/>
-                                { /* <HistoricMapSwitcher/> */ }
-                                { /* <HistoricDataSwitcher/> */ }
                                 <EditableBuildingsSwitcher />
                             </>
                     }

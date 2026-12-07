@@ -20,14 +20,6 @@ interface DisplayPreferencesContextState {
     flood: LayerEnablementState;
     floodSwitch: FormSwitch;
 
-    historicData: LayerEnablementState;
-    historicDataSwitch: FormSwitch;
-    historicDataSwitchOnClick: React.MouseEventHandler<HTMLButtonElement>;
-
-    historicMap: LayerEnablementState;
-    historicMapSwitch: FormSwitch;
-    historicMapSwitchOnClick: React.MouseEventHandler<HTMLButtonElement>;
-
     editableBuildings: LayerEnablementState;
     editableBuildingsSwitch: FormSwitch;
     editableBuildingsSwitchOnClick: React.MouseEventHandler<HTMLButtonElement>;
@@ -61,14 +53,6 @@ export const DisplayPreferencesContext = createContext<DisplayPreferencesContext
     flood: undefined,
     floodSwitch: stub,
 
-    historicData: undefined,
-    historicDataSwitch: stub,
-    historicDataSwitchOnClick: undefined,
-
-    historicMap: undefined,
-    historicMapSwitch: stub,
-    historicMapSwitchOnClick: undefined,
-
     editableBuildings: undefined,
     editableBuildingsSwitch: stub,
     editableBuildingsSwitchOnClick: undefined,
@@ -91,8 +75,6 @@ export const DisplayPreferencesProvider: React.FC = ({children}) => {
     const [district, setDistrict] = useState<LayerEnablementState>('disabled');
     const [town, setTown] = useState<LayerEnablementState>('disabled');
     const [flood, setFlood] = useState<LayerEnablementState>('disabled');
-    const [historicData, setHistoricData] = useState<LayerEnablementState>('disabled');
-    const [historicMap, setHistoricMap] = useState<LayerEnablementState>('disabled');
     const [editableBuildings, setEditableBuildings] = useState<LayerEnablementState>('enabled');
     const [darkLightTheme, setDarkLightTheme] = useState<MapTheme>('night');
     const [showLayerSelection, setShowLayerSelection] = useState<LayerEnablementState>('disabled');
@@ -146,38 +128,6 @@ export const DisplayPreferencesProvider: React.FC = ({children}) => {
         [flood],
     );
 
-    // Historic data and historic map are mutually exclusive overlays.
-    const flipHistoricData = (e) => {
-        e.preventDefault();
-        setHistoricData(flip(historicData));
-    };
-    const flipHistoricMap = (e) => {
-        e.preventDefault();
-        setHistoricMap(flip(historicMap));
-    };
-
-    const historicDataSwitch = useCallback(
-        (e) => {
-            if (historicMap === 'enabled') {
-                flipHistoricMap(e);
-            }
-            flipHistoricData(e);
-        },
-        [historicData, historicMap],
-    );
-    const historicDataSwitchOnClick = flipHistoricData;
-
-    const historicMapSwitch = useCallback(
-        (e) => {
-            if (historicData === 'enabled') {
-                flipHistoricData(e);
-            }
-            flipHistoricMap(e);
-        },
-        [historicMap, historicData],
-    );
-    const historicMapSwitchOnClick = flipHistoricMap;
-
     const flipEditableBuildings = (e) => {
         e.preventDefault();
         setEditableBuildings(flip(editableBuildings));
@@ -215,14 +165,6 @@ export const DisplayPreferencesProvider: React.FC = ({children}) => {
 
             flood,
             floodSwitch,
-
-            historicData,
-            historicDataSwitch,
-            historicDataSwitchOnClick,
-
-            historicMap,
-            historicMapSwitch,
-            historicMapSwitchOnClick,
 
             editableBuildings,
             editableBuildingsSwitch,
