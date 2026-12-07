@@ -31,6 +31,12 @@ export const DistrictSwitcher: React.FC = () => {
     return <BoundarySwitcher name="Districts" state={district} onSwitch={districtSwitch} />;
 };
 
+/** The Towns layer's switch; map.tsx shows it only when the city has a town file (ADR-0040). */
+export const TownSwitcher: React.FC = () => {
+    const { town, townSwitch } = useDisplayPreferences();
+    return <BoundarySwitcher name="Towns" state={town} onSwitch={townSwitch} />;
+};
+
 /** The flood zones map layer's switch (map/layers/flood-boundary-layer.tsx), on every page. */
 export const FloodSwitcher: React.FC = () => {
     const { flood, floodSwitch } = useDisplayPreferences();

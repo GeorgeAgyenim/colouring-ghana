@@ -14,6 +14,9 @@ interface DisplayPreferencesContextState {
     district: LayerEnablementState;
     districtSwitch: FormSwitch;
 
+    town: LayerEnablementState;
+    townSwitch: FormSwitch;
+
     flood: LayerEnablementState;
     floodSwitch: FormSwitch;
 
@@ -52,6 +55,9 @@ export const DisplayPreferencesContext = createContext<DisplayPreferencesContext
     district: undefined,
     districtSwitch: stub,
 
+    town: undefined,
+    townSwitch: stub,
+
     flood: undefined,
     floodSwitch: stub,
 
@@ -83,6 +89,7 @@ function flip(state: LayerEnablementState): LayerEnablementState {
 export const DisplayPreferencesProvider: React.FC = ({children}) => {
     const [region, setRegion] = useState<LayerEnablementState>('disabled');
     const [district, setDistrict] = useState<LayerEnablementState>('disabled');
+    const [town, setTown] = useState<LayerEnablementState>('disabled');
     const [flood, setFlood] = useState<LayerEnablementState>('disabled');
     const [historicData, setHistoricData] = useState<LayerEnablementState>('disabled');
     const [historicMap, setHistoricMap] = useState<LayerEnablementState>('disabled');
@@ -118,6 +125,16 @@ export const DisplayPreferencesProvider: React.FC = ({children}) => {
             setDistrict(flip(district));
         },
         [district],
+    );
+
+    // The towns' boundary layer (map/layers/admin-boundary-layer.tsx), off at first like the other boundaries;
+    // its switch is shown only when the city has a town file (ADR-0040).
+    const townSwitch = useCallback(
+        (e) => {
+            e.preventDefault();
+            setTown(flip(town));
+        },
+        [town],
     );
 
     // The flood zones map layer (map/layers/flood-boundary-layer.tsx), off at first like the boundaries.
@@ -192,6 +209,9 @@ export const DisplayPreferencesProvider: React.FC = ({children}) => {
 
             district,
             districtSwitch,
+
+            town,
+            townSwitch,
 
             flood,
             floodSwitch,

@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import './map.css';
 
 import { apiGet } from '../apiHelpers';
-import { initialMapViewport, mapBackgroundColor, MapTheme, LayerEnablementState } from '../config/map-config';
+import { initialMapViewport, mapBackgroundColor, MapTheme, LayerEnablementState, townBoundaries } from '../config/map-config';
 
 import { Building } from '../models/building';
 
@@ -14,7 +14,7 @@ import { CityBaseMapLayer } from './layers/city-base-map-layer';
 import { CityBoundaryLayer } from './layers/city-boundary-layer';
 import { HistoricDataLayer } from './layers/historic-data-layer';
 import { HistoricMapLayer } from './layers/historic-map-layer';
-import { RegionBoundaryLayer, DistrictBoundaryLayer } from './layers/admin-boundary-layer';
+import { RegionBoundaryLayer, DistrictBoundaryLayer, TownBoundaryLayer } from './layers/admin-boundary-layer';
 import { FloodBoundaryLayer, FloodLegendKeys } from './layers/flood-boundary-layer';
 import { BuildingBaseLayer } from './layers/building-base-layer';
 import { BuildingDataLayer } from './layers/building-data-layer';
@@ -26,7 +26,7 @@ import SearchBox, { SearchResult } from './search-box';
 import { SearchResultsLayer } from './search-results-layer';
 import ThemeSwitcher from './theme-switcher';
 import DataLayerSwitcher, { LAYER_OPTIONS_LIST_ID } from './data-switcher';
-import { RegionSwitcher, DistrictSwitcher, FloodSwitcher } from './boundary-switcher';
+import { RegionSwitcher, DistrictSwitcher, TownSwitcher, FloodSwitcher } from './boundary-switcher';
 import { HistoricDataSwitcher } from './historic-data-switcher';
 import { HistoricMapSwitcher } from './historic-map-switcher';
 import { EditableBuildingsSwitcher } from './editable-buildings-switcher';
@@ -136,8 +136,8 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                 <MapViewport position={position} zoom={zoom} />
 
                 {/*
-                    The map's layers, bottom to top (ADR-0039): the base map; region, then district boundaries
-                    (outlines); zones such as the flood zones (see-through fills); the buildings, solid, so no
+                    The map's layers, bottom to top (ADR-0039): the base map; region, district, then town
+                    boundaries (outlines; towns only when the city has a town file, ADR-0040); zones such as the flood zones (see-through fills); the buildings, solid, so no
                     zone tints their colours; then the selected building's highlight and the numbers. Each layer
                     has its own pane, so the order holds whichever layer is switched on or downloaded first.
                 */}
@@ -153,6 +153,9 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                 </Pane>
                 <Pane name='cc-district-pane' style={{zIndex: 110}}>
                     <DistrictBoundaryLayer/>
+                </Pane>
+                <Pane name='cc-town-pane' style={{zIndex: 120}}>
+                    <TownBoundaryLayer/>
                 </Pane>
                 <Pane name='cc-zone-pane' style={{zIndex: 150}}>
                     <FloodBoundaryLayer/>
@@ -226,6 +229,7 @@ export const ColouringMap : FC<ColouringMapProps> = ({
                                 <ThemeSwitcher onSubmit={darkLightThemeSwitch} currentTheme={darkLightTheme} className="narrow-screen-only" />
                                 <RegionSwitcher/>
                                 <DistrictSwitcher/>
+                                { townBoundaries && <TownSwitcher/> }
                                 <FloodSwitcher/>
                                 { /* <HistoricMapSwitcher/> */ }
                                 { /* <HistoricDataSwitcher/> */ }
