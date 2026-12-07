@@ -792,7 +792,7 @@ export const dataFields = { /* eslint-disable @typescript-eslint/camelcase */
         category: Category.RetrofitCondition,
         title: "Land parcel geometry link",
         example: "https://",
-        tooltip: "Please provide a link to the land parcel geometry for this building (<a href='https://www.gov.uk/guidance/inspire-index-polygons-spatial-data'>INSPIRE Polygons</a>)",
+        tooltip: "Please provide a link to the land parcel geometry for this building.",
     },
     size_parcel_geometry_source_type: {
         category: Category.EnergyPerformance,
