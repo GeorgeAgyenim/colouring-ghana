@@ -50,8 +50,8 @@ folder. Each file has a header row and two columns, in this order:
 
 To try the platform with a small area of OSM outlines instead, `get_test_polygons.py` downloads the buildings
 within about 600 metres of a point and writes `test_buildings.3857.csv` in this folder. Its point is set to
-London; edit `point` (latitude, longitude) to your area first. It needs the Python packages in
-`requirements.txt`:
+latitude 6.67137, longitude -1.53958, in Ghana; edit `point` (latitude, longitude) to choose another area. It
+needs the Python packages in `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
