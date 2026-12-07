@@ -29,6 +29,11 @@
     height: 4em;
 }
 
+/* The collaborating organisations' logos, side by side at one height. */
+.partner-logo {
+    height: 3em;
+}
+
 .h3 {
     font-size: 1.4rem;
     margin-bottom: 0.75rem;

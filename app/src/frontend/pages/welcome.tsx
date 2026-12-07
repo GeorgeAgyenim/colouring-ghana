@@ -41,10 +41,8 @@ const Welcome = () => (
             <img className="knust-logo" src={`${process.env.SUBDIRECTORY??''}/images/knustlogo.png`} alt="Kwame Nkrumah University of Science and Technology"></img>
         </div>
         <div className="image-row">
-            <img src={`${process.env.SUBDIRECTORY??''}/images/supporter-logos.png`} alt="Colouring Cities collaborating organisations: The Bartlett UCL, Ordnance Survey, Historic England, Greater London Authority" />
-        </div>
-        <div className="image-row">
-            <img src={`${process.env.SUBDIRECTORY??''}/images/logo-loughborough.png`} alt="Colouring Cities collaborating organisations: Loughborough University" />
+            <img className="partner-logo" src={`${process.env.SUBDIRECTORY??''}/images/logo-bartlett-ucl.png`} alt="Colouring Cities collaborating organisations: The Bartlett UCL" />
+            <img className="partner-logo" src={`${process.env.SUBDIRECTORY??''}/images/logo-loughborough.png`} alt="Colouring Cities collaborating organisations: Loughborough University" />
         </div>
     </div>
 );
