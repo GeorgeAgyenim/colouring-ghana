@@ -9,7 +9,11 @@
 # - The database listens on 127.0.0.1 only: nothing outside this container can reach it.
 # - If either the database or the app stops, the other is stopped too and the container exits with an
 #   error, so the platform restarts it.
-# - On SIGTERM (a redeploy or `docker stop`) the app stops first, then the database shuts down cleanly.
+# - Once the app is up, data extracts are made in the background: at once, then every day at 03:00 UTC
+#   (colouring-ghana-extract; it makes one only if the data changed). A failed extract is logged and tried
+#   again at the next run; it never stops the site.
+# - On SIGTERM (a redeploy or `docker stop`) the extract run and the app stop first, then the database
+#   shuts down cleanly.
 set -euo pipefail
 
 say() { echo "Colouring Ghana: $*"; }
@@ -28,8 +32,13 @@ chown app "$TILECACHE_PATH"
 app_pid=""
 db_pid=""
 db_ready=""
+extract_pid=""
 
 stop_all() {
+    if [ -n "$extract_pid" ] && kill -0 "$extract_pid" 2>/dev/null; then
+        kill -TERM "$extract_pid" 2>/dev/null || true
+        wait "$extract_pid" 2>/dev/null || true
+    fi
     if [ -n "$app_pid" ] && kill -0 "$app_pid" 2>/dev/null; then
         say "stopping the app"
         kill -TERM "$app_pid" 2>/dev/null || true
@@ -55,6 +64,51 @@ on_signal() {
     exit 0
 }
 trap on_signal TERM INT
+
+# Seconds from now until the next 03:00 UTC (Ghana's time is UTC all year).
+seconds_until_next_extract() {
+    local now next
+    now="$(date -u +%s)"
+    next="$(date -u -d '03:00' +%s)"
+    if [ "$next" -le "$now" ]; then
+        next=$((next + 86400))
+    fi
+    echo $((next - now))
+}
+
+# Stops the extract run in progress: TERM, so the generator removes anything half-made; KILL after 10 s,
+# so a long run cannot use up the platform's shutdown time before the database stops. A zip left by KILL
+# has no row, so it is not listed, and the next run does not count it (see extract_data.py).
+stop_extract_child() {
+    local child="$1" tries=0
+    kill -TERM "$child" 2>/dev/null || return 0
+    while kill -0 "$child" 2>/dev/null && [ "$tries" -lt 10 ]; do
+        sleep 1
+        tries=$((tries + 1))
+    done
+    kill -KILL "$child" 2>/dev/null || true
+    wait "$child" 2>/dev/null || true
+}
+
+# Makes a data extract now, then every day at 03:00 UTC. On TERM (from stop_all) it stops the run in
+# progress and ends.
+extract_loop() {
+    local child="" wait_seconds
+    trap 'if [ -n "$child" ]; then stop_extract_child "$child"; fi; exit 0' TERM
+    while true; do
+        APP_DB_NAME="$APP_DB_NAME" colouring-ghana-extract &
+        child=$!
+        if ! wait "$child"; then
+            say "the data extract failed (see the messages above); it is tried again at the next run" >&2
+        fi
+        # a day if the time cannot be worked out, rather than running again at once
+        wait_seconds="$(seconds_until_next_extract)" || wait_seconds=86400
+        case "$wait_seconds" in ''|*[!0-9]*) wait_seconds=86400 ;; esac
+        sleep "$wait_seconds" &
+        child=$!
+        wait "$child" || true
+    done
+}
 
 say "starting the database"
 docker-entrypoint.sh postgres -c listen_addresses=127.0.0.1 &
@@ -112,6 +166,9 @@ env -u POSTGRES_PASSWORD -u DB_DUMP_ACCESS_KEY_ID -u DB_DUMP_SECRET_ACCESS_KEY \
     PGUSER="$APP_DB_USER" PGPASSWORD="$APP_DB_PASSWORD" \
     gosu app node build/server.js &
 app_pid=$!
+
+extract_loop &
+extract_pid=$!
 
 # Whichever stops first, stop the other and report it.
 set +e
