@@ -82,7 +82,7 @@ describe('the contact page', () => {
     const contactPage = pages[1];
 
     test('asks map users to credit the real sources of this site', () => {
-        expect(contactPage.text).toContain('Colouring Cities contributors');
-        expect(contactPage.text).toContain('OpenStreetMap contributors');
+        expect(contactPage.text).toContain('Building attribute data © Colouring Ghana contributors. Building footprints and basemap © OpenStreetMap contributors.');
+        expect(contactPage.text).not.toContain('Colouring Cities contributors');
     });
 });

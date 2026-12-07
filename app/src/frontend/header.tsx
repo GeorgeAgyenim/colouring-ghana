@@ -114,11 +114,6 @@ function getCurrentMenuLinks(username: string | undefined): MenuLink[][] {
                 to: "/leaderboard.html",
                 text: "Top Contributors"
             },
-            {
-                to: config.githubURL+"/discussions",
-                text: "Discussion Forum (GitHub)",
-                external: true
-            },
             // {
             //     to: "https://discuss.colouring.london/c/blog/9",
             //     text: "Blog",

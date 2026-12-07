@@ -20,19 +20,17 @@ const ContactPage = () => (
 
             <p> Colouring {ccconfig.cityName} is run by the Department of Geomatic Engineering at {ccconfig.institution} (KNUST), Kumasi, Ghana, as part of the Colouring Cities Research Programme. We welcome constructive comments on how to improve the site, and on other types of data and new features you might like to see.</p>
 
-            <p> You can send us comments or ask questions on our discussion threads at <a href={ccconfig.githubURL+"/discussions"}>{ccconfig.githubURL+"/discussions"}</a>.</p>
-
             <p> To view our technical site and platform code please visit Github at: <a href={ccconfig.githubURL}>{ccconfig.githubURL}</a>.</p>
 
-            <p>For press and other enquiries please contact the Department of Geomatic Engineering by email at <a href={`mailto:${departmentEmail}`}>{departmentEmail}</a> or through its website at <a href={departmentWebsite}>{departmentWebsite}</a>.</p>
+            <p>For comments, questions, press and other enquiries please contact the Department of Geomatic Engineering by email at <a href={`mailto:${departmentEmail}`}>{departmentEmail}</a> or through its website at <a href={departmentWebsite}>{departmentWebsite}</a>.</p>
 
             <p>
             If you capture images from the maps on Colouring {ccconfig.cityName}, please credit our
             contributors (who collected the data) and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>{' '}
-            (who provided the basemap) as follows:
+            (who provided the building footprints and basemap) as follows:
             </p>
             <p><code>
-            Colouring Cities - Building attribute data is © Colouring Cities contributors. Basemap © OpenStreetMap contributors.
+            Building attribute data © Colouring {ccconfig.cityName} contributors. Building footprints and basemap © OpenStreetMap contributors.
             </code></p>
             <hr />
             <p>
