@@ -18,9 +18,9 @@ RUN npm run build && npm prune --omit=dev
 # ---- Stage 2: database + app ----
 FROM postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
 
-# curl downloads the data on the first start
+# curl downloads the data on the first start; python3 and psycopg2 run the data extract generator
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && apt-get install -y --no-install-recommends curl ca-certificates python3 python3-psycopg2 \
     && rm -rf /var/lib/apt/lists/*
 
 # Node.js from the same image the app was built with
@@ -38,16 +38,20 @@ COPY deploy/docker/20_restore_colouring_ghana.sh /docker-entrypoint-initdb.d/
 COPY migrations/ /migrations/
 COPY deploy/docker/migrate.sh /usr/local/bin/colouring-ghana-migrate
 COPY deploy/docker/migrations-in-first-dump.txt /usr/local/share/colouring-ghana/
+# open data extracts: made by colouring-ghana-extract, which start.sh runs (see deploy/docker/extract.sh)
+COPY maintenance/extract_data/ /opt/colouring-ghana/extract_data/
+COPY deploy/docker/extract.sh /usr/local/bin/colouring-ghana-extract
 RUN chmod 755 /usr/local/bin/colouring-ghana-start /usr/local/bin/colouring-ghana-migrate \
-        /docker-entrypoint-initdb.d/20_restore_colouring_ghana.sh
+        /usr/local/bin/colouring-ghana-extract /docker-entrypoint-initdb.d/20_restore_colouring_ghana.sh
 
 # Everything that must survive a redeploy lives in one volume at /data:
-# the database files and the map tile cache.
+# the database files, the map tile cache and the open data extracts.
 # Database logins: over the socket only the matching system account (peer), over TCP a password (md5) for
 # everyone. md5 rather than SCRAM because the app's tile renderer (mapnik) cannot log in with SCRAM.
 ENV NODE_ENV=production \
     PGDATA=/data/postgres \
     TILECACHE_PATH=/data/tilecache \
+    EXTRACTS_DIRECTORY=/data/extracts \
     POSTGRES_INITDB_ARGS="--auth-local=peer --auth-host=md5" \
     POSTGRES_HOST_AUTH_METHOD=md5
 

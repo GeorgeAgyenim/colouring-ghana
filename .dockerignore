@@ -1,10 +1,13 @@
-# Only what the image needs goes to the Docker build: the app's source, the database migrations and the
-# deploy scripts.
+# Only what the image needs goes to the Docker build: the app's source, the database migrations, the
+# data extract generator and the deploy scripts.
 # Everything else (git history, local env files, agent files, data, caches) stays out.
 *
 !app/
 !migrations/
 !deploy/docker/
+!maintenance/extract_data/
+maintenance/extract_data/test_*
+maintenance/extract_data/__pycache__
 migrations/unreleased
 app/node_modules
 app/build
