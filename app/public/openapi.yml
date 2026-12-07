@@ -1,11 +1,11 @@
 openapi: 3.0.0
 info:
-  title: Colouring London API
+  title: Colouring Ghana API
   version: 1.0.0
 
 servers:
-  - url: https://colouring.london/api
-    description: Production server (uses live data)
+  - url: api
+    description: The API of the site serving this description, under the same address (uses its live data)
 
 paths:
 
