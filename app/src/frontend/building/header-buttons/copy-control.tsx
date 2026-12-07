@@ -12,7 +12,7 @@ const CopyControl: React.FC<CopyControlProps> = props => (
     props.copying ?
         <>
             <NavLink
-                to={`/multi-edit/${props.cat}?data=${props.data_string}`}
+                to={`/multi-edit/${props.cat}?data=${encodeURIComponent(props.data_string)}`}
                 className="icon-button copy">
                 Copy selected
             </NavLink>
