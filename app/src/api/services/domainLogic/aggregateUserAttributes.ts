@@ -12,7 +12,7 @@ export async function aggregateUserAttributes(
     const derivedAttributes: Partial<BuildingAttributes> = {};
 
     for(let [key, aggregations] of Object.entries(aggregationsConfig)) {
-        if(key in userAttributes) {
+        if(userAttributes != null && key in userAttributes) {
             for(let config of aggregations) {
                 derivedAttributes[config.aggregateFieldName] = await aggregationMethods[config.aggregationMethod](buildingId, key, t);
             }
