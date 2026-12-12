@@ -1,4 +1,7 @@
+import { logErrorSafely } from '../api/logError';
 import { parseBooleanExact } from '../helpers';
+import { isFootprintRevalidationOn } from './footprintRevalidation';
+import { getRenderInputs } from './renderInputs';
 import { getAllLayerNames, getBuildingLayerNames, getDataConfig, getLayerVariables } from "./dataDefinition";
 import { createBlankTile } from "./renderers/createBlankTile";
 import { getTileWithCaching } from "./renderers/getTileWithCaching";
@@ -60,6 +63,20 @@ const tileCache = new TileCache(
     // don't clear on bounding box cache clear tilesets not affected by user-editable data
     (tileset: string) => tileset !== 'base_light' && tileset !== 'base_night' && tileset !== 'base_night_outlines' && tileset !== "planning_applications_status_recent" && tileset !== "planning_applications_status_very_recent" && tileset !== "planning_applications_status_all"
 );
+
+// ADR-0050: with footprint revalidation on, the server must never vouch for a tile drawn by an earlier release,
+// so the cache is emptied first if what is drawn has changed. A failure here stops the app rather than risk that.
+if (isFootprintRevalidationOn()) {
+    const { reset, oldTilesDeleted } = tileCache.resetIfRenderInputsChanged(getRenderInputs());
+    if (reset) {
+        console.log('Tile cache emptied: the render inputs changed since it was filled');
+    }
+    oldTilesDeleted.catch(err => logErrorSafely('Failed to delete the previous tile cache:', err));
+} else {
+    // tiles cached from now on are not checked against the render inputs, so the next start with the switch on
+    // must empty the cache
+    tileCache.forgetRenderInputs();
+}
 
 const renderBuildingTile = (t: TileParams, d: any) => renderDataSourceTile(t, d, getDataConfig, getLayerVariables);
 

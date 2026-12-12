@@ -28,6 +28,15 @@ const readFile = promisify(fs.readFile),
     writeFile = promisify(fs.writeFile),
     mkdir = promisify(fs.mkdir),
     unlink = promisify(fs.unlink);
+// fs.rm exists from Node 14.14 (the app runs on Node 18) but is missing from this project's @types/node 12
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const rm: (path: string, options: { recursive: boolean; force: boolean }) => Promise<void> =
+    promisify((fs as any).rm);
+
+/** File in the cache folder naming the render inputs the cache was filled with (ADR-0050). */
+const RENDER_INPUTS_FILE = '.render-inputs';
+/** Prefix of the hidden folder an emptied cache's tiles are moved to before deletion. */
+const STALE_PREFIX = '.stale-';
 
 interface CacheLocation {
     /**
@@ -129,6 +138,57 @@ class TileCache {
         return Promise.all(removePromises);
     }
     
+
+    /**
+     * Empty the cache if it was filled with different render inputs (ADR-0050).
+     *
+     * The cache sits on a volume that survives redeploys, so tiles drawn by a previous release would otherwise
+     * be served after a release that changes what is drawn. `renderInputs` names everything that decides a
+     * tile's pixels apart from the data (see renderInputs.ts); it is kept in RENDER_INPUTS_FILE.
+     *
+     * Returns once the cache is empty: each tileset folder of the cache domain has been moved into one hidden
+     * folder, which is cheap. Nothing else in `basePath` is touched, so a misconfigured path cannot remove other
+     * data. The hidden folder is deleted in the background (`oldTilesDeleted`); one left by an interrupted start
+     * is deleted on the next. Call before the first tile is served.
+     */
+    resetIfRenderInputsChanged(renderInputs: string): { reset: boolean; oldTilesDeleted: Promise<void> } {
+        fs.mkdirSync(this.basePath, 0o755, true);
+        const inputsFile = `${this.basePath}/${RENDER_INPUTS_FILE}`;
+        const recorded = fs.existsSync(inputsFile) ? fs.readFileSync(inputsFile, 'utf8') : undefined;
+
+        const reset = recorded !== renderInputs;
+        if (reset) {
+            const staleDir = `${this.basePath}/${STALE_PREFIX}${Date.now()}`;
+            fs.mkdirSync(staleDir);
+            for (const tileset of this.cacheDomain.tilesets) {
+                if (fs.existsSync(`${this.basePath}/${tileset}`)) {
+                    fs.renameSync(`${this.basePath}/${tileset}`, `${staleDir}/${tileset}`);
+                }
+            }
+            // written last: if the start is interrupted before this, the next start empties the cache again
+            fs.writeFileSync(inputsFile, renderInputs);
+        }
+
+        const staleDirs = fs.readdirSync(this.basePath).filter(entry => entry.startsWith(STALE_PREFIX));
+        const oldTilesDeleted = Promise.all(
+            staleDirs.map(dir => rm(`${this.basePath}/${dir}`, { recursive: true, force: true }))
+        ).then(() => undefined);
+
+        return { reset, oldTilesDeleted };
+    }
+
+    /**
+     * Forget the recorded render inputs, so the next resetIfRenderInputsChanged empties the cache. For a start
+     * without the reset: tiles it caches are not checked against the inputs, so the record no longer vouches for
+     * the cache.
+     */
+    forgetRenderInputs(): void {
+        try {
+            fs.unlinkSync(`${this.basePath}/${RENDER_INPUTS_FILE}`);
+        } catch (err) {
+            if (err.code !== 'ENOENT') throw err;
+        }
+    }
 
     private cacheLocation({tileset, z, x, y, scale}: TileParams): CacheLocation {
         const dir = `${this.basePath}/${tileset}/${z}/${x}`;

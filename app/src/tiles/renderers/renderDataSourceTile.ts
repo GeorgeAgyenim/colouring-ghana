@@ -7,6 +7,10 @@ import { getBbox, TILE_SIZE } from "../util";
 
 
 const TILE_BUFFER_SIZE = 64;
+/** The image format tiles are encoded in */
+const IMAGE_FORMAT = 'png';
+/** The Mapnik style file holding every tileset's style */
+const STYLE_PATH = path.join(__dirname, 'map_styles', 'polygon.xml');
 const PROJ4_STRING = '+proj=merc +a=6378137 +b=6378137 +lat_ts=0.0 +lon_0=0.0 +x_0=0.0 +y_0=0 +k=1.0 +units=m +nadgrids=@null +wktext +no_defs +over';
 
 // connection details from environment variables
@@ -52,19 +56,21 @@ async function renderDataSourceTile(
     layer.datasource = postgis;
     layer.styles = [tileset];
 
-    const stylePath = path.join(__dirname, 'map_styles', 'polygon.xml');
-
-    map = await promisify(map.load.bind(map))(stylePath, { strict: true });
+    map = await promisify(map.load.bind(map))(STYLE_PATH, { strict: true });
 
     map.add_layer(layer);
     const im = new mapnik.Image(map.width, map.height);
     map.extent = bbox;
     const rendered = await promisify(map.render.bind(map))(im, { variables: vars});
 
-    return await promisify(rendered.encode.bind(rendered))('png');
+    return await promisify(rendered.encode.bind(rendered))(IMAGE_FORMAT);
 }
 
 
 export {
-    renderDataSourceTile
+    renderDataSourceTile,
+    IMAGE_FORMAT,
+    PROJ4_STRING,
+    STYLE_PATH,
+    TILE_BUFFER_SIZE
 };

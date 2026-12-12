@@ -9,8 +9,11 @@ import asyncController from '../api/routes/asyncController';
 import { logErrorSafely } from '../api/logError';
 import { strictParseInt } from '../parse';
 
+import { isFootprintRevalidationOn, isRevalidatedTileset, tileEtag } from './footprintRevalidation';
 import { allTilesets, renderTile } from './rendererDefinition';
 import { TileParams } from './types';
+
+const revalidationOn = isFootprintRevalidationOn();
 
 const handleTileRequest = asyncController(async function (req: express.Request, res: express.Response) {
     try {
@@ -23,8 +26,16 @@ const handleTileRequest = asyncController(async function (req: express.Request, 
     
     try {
         const im = await renderTile(tileParams, dataParams);
-        res.writeHead(200, { 'Content-Type': 'image/png' });
-        res.end(im);
+        res.setHeader('Content-Type', 'image/png');
+        if (revalidationOn && isRevalidatedTileset(tileParams.tileset)) {
+            // ADR-0050: keep the copy, but ask before each use; 304 if the bytes are unchanged
+            res.setHeader('Cache-Control', 'no-cache');
+            res.setHeader('ETag', tileEtag(im));
+            if (req.fresh) {
+                return res.status(304).end();
+            }
+        }
+        res.status(200).end(im);
     } catch(err) {
         logErrorSafely('Failed to render tile:', err);
         res.status(500).send({ error: 'Failed to render tile' });

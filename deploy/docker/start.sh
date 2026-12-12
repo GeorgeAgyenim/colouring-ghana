@@ -158,12 +158,17 @@ MSG
     exit 1
 fi
 
+# Fingerprint of the migrations now applied (every file in /migrations, as the step above succeeded). A migration
+# may change building outlines or demolitions, so with footprint revalidation on, the app empties its tile cache
+# when this changes (ADR-0050, app/src/tiles/renderInputs.ts).
+migrations_applied="$(cd /migrations && LC_ALL=C sha256sum -- *.up.sql | sha256sum | cut -d' ' -f1)"
+
 say "starting the app on port 3000"
 cd /app
 # the app gets only the settings it needs: not the superuser or download credentials
 env -u POSTGRES_PASSWORD -u DB_DUMP_ACCESS_KEY_ID -u DB_DUMP_SECRET_ACCESS_KEY \
     PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE="$APP_DB_NAME" \
-    PGUSER="$APP_DB_USER" PGPASSWORD="$APP_DB_PASSWORD" \
+    PGUSER="$APP_DB_USER" PGPASSWORD="$APP_DB_PASSWORD" MIGRATIONS_APPLIED="$migrations_applied" \
     gosu app node build/server.js &
 app_pid=$!
 
